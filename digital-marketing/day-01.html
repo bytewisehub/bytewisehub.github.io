@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 1 — What Is a Computer? | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  /* QUIZ */
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .sub:first-of-type { margin-top: 18px; padding-top: 0; border-top: 0; }
+  .steps { counter-reset: st; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: st; position: relative; padding-left: 40px; margin-top: 12px; }
+  .steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; }
+  code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-size: .88em; }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 1 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 1 of 260</p>
+  <h1>What Is a Computer?</h1>
+  <p class="lede">Every digital marketing task you will learn, from running ads to reading analytics, happens on a computer. Today you learn what a computer is made of and how its parts work together, so you can use it well and understand why it sometimes slows down.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CORE CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>A computer is an electronic machine that follows instructions to process data. Almost everything a computer does fits one simple cycle:</p>
+    <p><b>Input → Processing → Storage → Output</b></p>
+    <p>You <b>input</b> data (typing a keyword, clicking a button, speaking into a microphone). The computer <b>processes</b> it by calculating and applying instructions. It <b>stores</b> data and results for later use. Then it <b>outputs</b> the result to you on a screen, through a speaker, or on paper.</p>
+
+    <div class="analogy">
+      <b>Think of a restaurant kitchen</b>
+      The customer's order is the <b>input</b>. The chef is the <b>CPU</b> who does the work. The counter where ingredients sit while being cooked is <b>RAM</b>. The pantry and fridge that keep ingredients for later is <b>storage</b>. The plate that reaches the customer is the <b>output</b>.
+    </div>
+
+    <h3>The main parts of a computer</h3>
+    <table>
+      <thead><tr><th>Part</th><th>What it does</th><th>Everyday example</th></tr></thead>
+      <tbody>
+        <tr><td><b>CPU</b> (processor)</td><td>Carries out instructions and calculations. Speed depends on clock speed and number of cores.</td><td>Applying a filter to a photo</td></tr>
+        <tr><td><b>RAM</b> (memory)</td><td>Temporary working space for open apps and files. Cleared when the computer is turned off.</td><td>Keeping 30 browser tabs open at once</td></tr>
+        <tr><td><b>Storage</b> (SSD or HDD)</td><td>Permanent space for files, apps, and the operating system. Survives power-off.</td><td>Saved campaign reports and videos</td></tr>
+        <tr><td><b>Motherboard</b></td><td>The main board that connects every part so they can communicate.</td><td>The road that every part uses</td></tr>
+        <tr><td><b>Power supply / battery</b></td><td>Provides the electricity that every part needs.</td><td>The laptop battery in a café</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Why the difference between RAM and storage matters</h3>
+    <p>This is the most common point of confusion. RAM is fast but temporary; storage is slower but permanent. When you edit a 2-minute video ad, the file is read from storage, worked on in RAM, and saved back to storage. If RAM runs out, the computer slows down, even if the hard drive has plenty of free space. That is why a laptop with 8 GB of RAM may struggle with video editing while a laptop with 16 GB runs smoothly.</p>
+      <!-- DEEP DIVE -->
+    <div class="sub">
+      <h3>Going deeper: how each component works</h3>
+
+      <h3>The CPU: cores, clock speed, and cache</h3>
+      <p>The CPU repeatedly runs a loop called <b>fetch → decode → execute</b>: it fetches an instruction from memory, works out what it means, then carries it out. Billions of these cycles happen every second.</p>
+      <ul>
+        <li><b>Clock speed (GHz)</b> is how many cycles per second the CPU can run. A 3.0 GHz chip completes about three billion cycles per second. Higher is generally faster, but not always, because newer designs do more work per cycle.</li>
+        <li><b>Cores</b> are independent processing units. A 4-core CPU can work on four tasks in parallel, which helps when you export a video while also browsing and running an ad report.</li>
+        <li><b>Threads</b> are virtual lanes that let a single core handle two streams of work at once on many modern chips.</li>
+        <li><b>Cache</b> is a very small, very fast memory built into the CPU. It holds the data the CPU uses most often (levels L1, L2, and L3, from smallest and fastest to largest and slightly slower).</li>
+      </ul>
+      <p>For marketers, the practical takeaway is simple: tasks like video rendering and large data exports benefit from more cores, while everyday work such as email, spreadsheets, and dashboards depends more on a good single-core speed and enough memory.</p>
+
+      <h3>RAM: why it is fast, why it is temporary, and what happens when it runs out</h3>
+      <p>RAM uses electronic circuits that hold data only while power is supplied. That is why it is much faster than storage, and why unsaved work disappears at shutdown.</p>
+      <ul>
+        <li><b>Capacity</b> (8 GB, 16 GB, 32 GB) is how much data can be open at once. This matters more than speed for most marketing work.</li>
+        <li><b>Speed</b> varies by generation (for example DDR4 and DDR5). Speed matters less than capacity for most users.</li>
+        <li><b>Virtual memory</b> is what happens when RAM is full. The operating system moves less-used data to storage (a file called the <i>pagefile</i> on Windows). This prevents crashes, but reading from storage is much slower than RAM, so the computer feels sluggish. This is why a full RAM with a fast SSD still feels slow.</li>
+      </ul>
+
+      <h3>Storage: SSD, HDD, and what the difference means for your work</h3>
+      <table>
+        <thead><tr><th>Type</th><th>How it works</th><th>Speed</th><th>Typical use today</th></tr></thead>
+        <tbody>
+          <tr><td><b>HDD</b> (hard disk drive)</td><td>Spinning magnetic platters with a moving read head</td><td>Slowest; mechanical parts can wear out</td><td>Cheap bulk backups and archives</td></tr>
+          <tr><td><b>SATA SSD</b></td><td>Flash memory chips with no moving parts</td><td>Much faster than HDD</td><td>Budget laptops and upgrades</td></tr>
+          <tr><td><b>NVMe SSD</b></td><td>Flash connected directly through a fast interface</td><td>Fastest common option</td><td>Modern laptops, editing workstations</td></tr>
+        </tbody>
+      </table>
+      <p>Storage speed affects how quickly your computer starts up, opens large files, and loads a project. Storage size affects how many videos, reports, and design files you can keep before deleting anything.</p>
+
+      <h3>Binary: how a computer represents everything</h3>
+      <p>Inside the computer, all data is stored as <b>bits</b>: 0 or 1, represented by an electrical state (on or off). Eight bits make one <b>byte</b>. Everything you see, including text, photos, video, and this lesson, is a very long pattern of bits. This is why file sizes and memory are measured in bytes and their multiples.</p>
+      <table>
+        <thead><tr><th>Unit</th><th>Size</th><th>Rough example</th></tr></thead>
+        <tbody>
+          <tr><td>Bit</td><td>0 or 1</td><td>One yes/no answer</td></tr>
+          <tr><td>Byte</td><td>8 bits</td><td>One typed character (usually)</td></tr>
+          <tr><td>Kilobyte (KB)</td><td>About 1,000 bytes</td><td>A short plain-text note</td></tr>
+          <tr><td>Megabyte (MB)</td><td>About 1,000 KB</td><td>A typical photo from a phone</td></tr>
+          <tr><td>Gigabyte (GB)</td><td>About 1,000 MB</td><td>Around 250 songs or a short HD video</td></tr>
+        </tbody>
+      </table>
+
+      <h3>The motherboard, buses, and power</h3>
+      <p>The <b>motherboard</b> is the main circuit board. It holds the CPU, RAM slots, and storage connectors, and it carries signals between them along paths called <b>buses</b>. A laptop's battery and power system keep everything supplied, and cooling (fans and heat sinks) stops the CPU from slowing itself down when it gets hot. This is called <b>thermal throttling</b>, and it is one reason a laptop can feel fast at first and slow during a long export.</p>
+
+      <h3>Walk-through: what happens when you save an edited Instagram carousel</h3>
+      <ol class="steps">
+        <li><b>Input:</b> You press Ctrl+S. The keyboard sends that signal to the computer.</li>
+        <li><b>Processing:</b> The CPU fetches the save instruction and works out which program and file are involved.</li>
+        <li><b>Working memory:</b> The image data you have been editing is already in RAM. The CPU reads it from there, not from storage.</li>
+        <li><b>Storage:</b> The file is written to the SSD, where it stays after you shut down.</li>
+        <li><b>Output:</b> A "Saved" indicator appears on the screen, which is the monitor doing its job.</li>
+      </ol>
+      <p>Each step uses a different part. If any of them is weak, such as too little RAM or a slow hard disk, the save feels slow, and that is the kind of problem this lesson helps you diagnose.</p>
+    </div>
+  </section>
+
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Choose the right device.</b> Video editing for Reels, design in Canva, and running ad dashboards with many tabs all need enough RAM and a capable CPU. Knowing this lets you pick a laptop or recommend one to a client.</li>
+        <li><b>Work faster.</b> A slow computer costs time on every task. Knowing that RAM limits how many tabs and apps run smoothly helps you close what you do not need and keep your workflow fast.</li>
+        <li><b>Troubleshoot without panic.</b> When a dashboard freezes during a client presentation, you can check the Task Manager, spot a memory problem, and fix it in minutes.</li>
+        <li><b>Protect your work.</b> Knowing that storage keeps data safe after shutdown, but RAM does not, reminds you to save campaign files and back them up.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> You are asked to export a 30-second video ad for a client's Instagram campaign. The export stalls at 80%. A marketer who understands RAM checks memory use, closes browser tabs, and re-runs the export. A marketer who does not understand it blames the software and loses an afternoon.</p>
+  
+    <div class="sub">
+      <h3>Matching tasks to hardware: a practical guide</h3>
+      <p>Not every marketing task needs the same computer. Use this as a starting guide when you advise on or choose a device. These are approximate, practical guidelines rather than fixed rules, and software requirements change over time.</p>
+      <table>
+        <thead><tr><th>Marketing task</th><th>Resource demand</th><th>Practical guideline</th></tr></thead>
+        <tbody>
+          <tr><td>Email, docs, spreadsheets, reading reports</td><td>Light</td><td>8 GB RAM, any modern SSD</td></tr>
+          <tr><td>Running ad dashboards and many browser tabs</td><td>Medium</td><td>16 GB RAM is comfortable</td></tr>
+          <tr><td>Designing graphics in Canva or Figma</td><td>Medium</td><td>8–16 GB RAM, good browser performance</td></tr>
+          <tr><td>Editing short 1080p Reels or Shorts</td><td>Heavy</td><td>16 GB RAM, NVMe SSD, a 4+ core CPU</td></tr>
+          <tr><td>Editing 4K video or large multi-layer projects</td><td>Very heavy</td><td>32 GB RAM, fast NVMe SSD, strong multi-core CPU</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Local or cloud? Where the work actually happens</h3>
+      <p>Many marketing tools run in the browser, so the heavy work happens on a remote server, not on your laptop. Google Ads, Meta Ads Manager, and Google Analytics work this way. Your computer mainly handles the browser, which makes RAM and browser performance matter more than raw CPU power for these tasks.</p>
+      <p>Other tools, such as desktop video editors and some design software, run locally and depend heavily on your hardware. Knowing which kind of tool you are using tells you what to upgrade when something is slow. A slow ad dashboard often points to your internet connection or browser, while a slow video export usually points to the CPU, RAM, or storage.</p>
+
+      <div class="callout tip">
+        <b>Quick diagnostic rule</b>
+        Slow when browsing many tabs? Check RAM. Slow to open files or start programs? Check storage. Slow during a long export with a hot laptop? Check cooling and CPU throttling. Slow loading a web dashboard on a good device? Check your internet connection.
+      </div>
+
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Confusing storage with memory</b>
+        "My laptop has 512 GB, so it should be fast." Storage size does not make a computer faster for multitasking. RAM does.</div>
+      <div class="callout warn"><b>Assuming a higher GHz always means faster</b>
+        A newer chip at 2.8 GHz can outperform an older chip at 3.5 GHz. Compare processors by generation and benchmark results, not GHz alone.</div>
+      <div class="callout warn"><b>Ignoring unsaved work</b>
+        RAM is cleared when the computer shuts down. If you have not saved a campaign file, it is gone. Save often, and use cloud storage or version history for important files.</div>
+      <div class="callout warn"><b>Buying the cheapest device for design or video</b>
+        Low RAM and slow storage make creative work frustrating and can cost more time than the savings are worth.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Complete these on the computer you use most. Tick each box when done.</p>
+
+    <div class="task">
+      <h3>Task A — Identify your computer's specs (10 min)</h3>
+      <p><b>Windows:</b> Open <i>Settings → System → About</i>. <b>Mac:</b> Apple menu → <i>About This Mac</i>. Write down:</p>
+      <label><input type="checkbox" /> Processor (CPU) name and speed</label>
+      <label><input type="checkbox" /> Installed RAM (for example, 8 GB or 16 GB)</label>
+      <label><input type="checkbox" /> Storage type and total size (SSD or HDD)</label>
+      <label><input type="checkbox" /> Operating system and version</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Watch RAM in action (10 min)</h3>
+      <p>Press <b>Ctrl + Shift + Esc</b> to open Task Manager on Windows (on Mac, use Activity Monitor). Open the <b>Performance</b> tab and check memory use. Then open three or four browser tabs and check again.</p>
+      <label><input type="checkbox" /> Recorded memory use with no extra tabs open</label>
+      <label><input type="checkbox" /> Recorded memory use after opening 3–4 tabs</label>
+      <label><input type="checkbox" /> Closed the extra tabs and confirmed memory dropped</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Label the parts (5 min)</h3>
+      <p>On a sheet of paper or in a note, draw your computer's input devices, output devices, and where the CPU, RAM, and storage are located (use the spec sheet from Task A). Then write one sentence per part describing its role.</p>
+      <label><input type="checkbox" /> Listed at least 2 input and 2 output devices</label>
+      <label><input type="checkbox" /> Wrote one sentence for each of CPU, RAM, and storage</label>
+    </div>
+  
+    <div class="task">
+      <h3>Task D — Watch a heavy page affect memory (10 min)</h3>
+      <p>Note your memory use in Task Manager. Open a media-heavy website (a news site with video, or a social media page), wait for it to finish loading, then check memory again. Close the page and check once more.</p>
+      <label><input type="checkbox" /> Recorded memory before, during, and after the page</label>
+      <label><input type="checkbox" /> Wrote one sentence explaining what changed and why</label>
+    </div>
+
+    <div class="task">
+      <h3>Task E — Write a device recommendation (10 min)</h3>
+      <p>Imagine a freelance client asks you which laptop to buy for social media design and ad reporting. Write 80–120 words that recommend a RAM size and storage type, and justify each choice using the terms from this lesson (RAM, storage, CPU cores, browser-based tools).</p>
+      <label><input type="checkbox" /> Recommendation includes RAM size and storage type</label>
+      <label><input type="checkbox" /> Justification uses at least three terms from this lesson</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Hardware</dt><dd>The physical parts of a computer that you can touch.</dd>
+      <dt>Software</dt><dd>The programs and instructions that tell hardware what to do.</dd>
+      <dt>Input device</dt><dd>A device that sends data to the computer (keyboard, mouse, scanner, microphone).</dd>
+      <dt>Output device</dt><dd>A device that shows or delivers results (monitor, printer, speaker).</dd>
+      <dt>CPU</dt><dd>Central Processing Unit. The component that carries out instructions.</dd>
+      <dt>RAM</dt><dd>Random Access Memory. Temporary, fast working memory that is cleared at shutdown.</dd>
+      <dt>Storage</dt><dd>Permanent space for files and apps. SSDs are faster than HDDs.</dd>
+      <dt>Gigabyte (GB)</dt><dd>A unit of data size. Storage and RAM are measured in GB.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Each question has four options (A, B, C, D). Read the explanation after each answer to learn from mistakes.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Up next: <a href="day-02.html">Day 2 — Types of Computers</a></p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 1 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "Which part of a computer carries out instructions and calculations?", o: ["The CPU, which executes instructions and calculations", "The RAM, which holds data for open apps", "The hard drive, which stores files long-term", "The monitor, which displays the output"], a: 0,
+      e: "The CPU (Central Processing Unit) is the processor that executes instructions. RAM stores active data, the hard drive stores files, and the monitor displays output." },
+    { q: "Which of these is an input device?", o: ["A speaker, which plays sound out of the computer", "A printer, which produces paper copies of files", "A microphone, which captures sound into the computer", "A monitor, which displays the output on screen"], a: 2,
+      e: "A microphone sends sound into the computer, so it is an input device. Speakers, printers, and monitors all deliver output." },
+    { q: "RAM is best described as:", o: ["Permanent storage that keeps files after shutdown", "Temporary working memory for open apps and data", "The processor that carries out instructions", "An output device that shows results on screen"], a: 1,
+      e: "RAM is fast, temporary memory for what is currently running. It is cleared when the computer shuts down, so unsaved work can be lost." },
+    { q: "Which device is an output device?", o: ["A keyboard, used to type text and commands", "A mouse, used to point at and click items", "A scanner, used to copy paper into digital files", "Speakers, used to play sound out of the computer"], a: 3,
+      e: "Speakers deliver sound from the computer to you, which makes them output. The keyboard, mouse, and scanner all send data in." },
+    { q: "Where do files remain saved when the computer is turned off?", o: ["Storage such as an SSD or HDD, which keeps data without power", "RAM, which clears its contents when power is removed", "The CPU, which processes instructions while running", "The browser cache, which stores recent web pages briefly"], a: 0,
+      e: "Storage keeps data permanently. RAM is cleared at shutdown, and the CPU does not store files." },
+    { q: "Why does RAM matter when a digital marketer edits a video ad?", o: ["It stores the finished video on the screen for ever", "It prints the video onto paper for the client to keep", "More RAM lets editing software and open tabs run smoothly", "It connects the computer to the internet for uploads"], a: 2,
+      e: "Video editing loads large files into RAM. With too little RAM, the program and other open apps slow down or freeze." },
+    { q: "Which sentence best describes how a computer works?", o: ["Output, then input, then storage, then processing in order", "Storage, then output, then input, then processing in order", "Processing, then output, then input, then storage in order", "Input, then processing, then output, supported by storage"], a: 3,
+      e: "The usual cycle is input, then processing, then output, with storage holding data before, during, and after the work." },
+    { q: "A laptop is best described as:", o: ["A fixed server in a data centre for many remote users", "A portable personal computer with a built-in screen and keyboard", "Only a tablet with a touchscreen and no keyboard", "A printer with a built-in computer for documents"], a: 1,
+      e: "A laptop is a portable personal computer that combines the screen, keyboard, battery, and computer parts in one case." },
+    { q: "A server is mainly used to:", o: ["Host websites, databases, and email for many users", "Edit photos on one person's desk at home", "Play music through speakers in a car", "Print documents for a single home office"], a: 0,
+      e: "Servers run continuously and serve data to many clients. Websites and email services you use run on servers." },
+    { q: "Which is the best description of an operating system?", o: ["An app for writing and formatting documents on a desk", "A hardware component fitted inside the computer case", "Software that manages hardware and runs applications", "A web browser used to open and view websites"], a: 2,
+      e: "The operating system (such as Windows or macOS) manages hardware resources and provides the base on which apps run." },
+    { q: "Which of these is an example of storage?", o: ["The CPU, which carries out instructions and calculations", "RAM, which holds data for active programs while they run", "The monitor, which displays the screen output for viewing", "An SSD, which stores files permanently without power"], a: 3,
+      e: "An SSD (solid-state drive) is permanent storage. The CPU processes, RAM is temporary memory, and the monitor is an output device." },
+    { q: "In Windows Task Manager, which tab shows how much memory apps are using?", o: ["The Services tab, which lists background services running", "The Performance tab, which shows memory and CPU use", "The Startup apps tab, which controls programs at launch", "The Users tab, which shows the signed-in accounts"], a: 1,
+      e: "The Performance tab shows CPU, memory, disk, and network usage. It is the quickest place to check memory pressure." },
+    { q: "What is the main purpose of a keyboard?", o: ["To send text and commands into the computer for processing", "To display results on the screen for viewing and reading", "To store files on a long-term drive for later use", "To process calculations inside the processor chip"], a: 0,
+      e: "The keyboard is an input device. It sends letters, numbers, and commands to the computer." },
+    { q: "Which is an example of application software?", o: ["Windows, which manages the computer hardware and resources", "BIOS, which starts the computer before Windows loads", "Google Chrome, which lets you browse the web", "A device driver, which controls one piece of hardware"], a: 2,
+      e: "Google Chrome is an application that users run for a task. Windows is an operating system, while BIOS and drivers are low-level system software." },
+    { q: "If a computer slows down badly when many browser tabs are open, the most likely bottleneck is:", o: ["The printer, which is working through a print queue", "The keyboard, which is sending input too slowly to respond", "The mouse, which is tracking movement across the screen", "Limited RAM, which fills up when many tabs are open"], a: 3,
+      e: "Each open tab uses memory. When RAM is full, the computer uses slower methods to keep going, which causes lag." },
+    { q: "A digital marketer uses a computer mainly to:", o: ["Type letters and simple documents for the office", "Run ad platforms, analytics, design tools, and content software", "Print invoices and paper copies all day long at work", "Store music files, personal photos, and home videos"], a: 1,
+      e: "Digital marketing depends on software: ad managers, analytics dashboards, design tools, and content editors all run on the computer." },
+    { q: "When you save a document, where is it written?", o: ["The storage drive, which keeps files permanently saved", "The monitor, which displays the document on the screen", "The keyboard, which types the characters entered by the user", "The speaker, which plays a sound while the file saves"], a: 0,
+      e: "Saving writes the file to storage so it survives shutdown. The monitor, keyboard, and speaker are not storage." },
+    { q: "Which of these is NOT an input device?", o: ["A keyboard, which sends typed characters into the computer", "A mouse, which sends clicks and movement into the computer", "A monitor, which only shows output on the screen", "A microphone, which records sound into the computer"], a: 2,
+      e: "A monitor displays output; it does not send data into the computer. The keyboard, mouse, and microphone are input devices." },
+    { q: "The speed of a CPU is partly measured by:", o: ["The screen size and the display resolution in use", "The battery colour and the size of the charger", "The keyboard layout and the travel of each key", "The clock speed and the number of processing cores"], a: 3,
+      e: "Clock speed (GHz) and the number of cores both affect how much work a CPU can do. Screen size, colour, and keyboard layout do not." },
+    { q: "Why does knowing hardware basics help a digital marketer?", o: ["To become a hardware technician who repairs machines and fixes faults", "To choose devices that run design and ad tools well and fix slowdowns", "To repair monitors and replace faulty keyboards in the office", "To avoid modern software and rely on paper files at work"], a: 1,
+      e: "You do not need to become a technician. Basic knowledge helps you choose a suitable device and fix common slowdowns quickly." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const picked_i = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === picked_i) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (picked_i === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` + (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") + (pct >= 80 ? " · Ready for Day 2" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>
