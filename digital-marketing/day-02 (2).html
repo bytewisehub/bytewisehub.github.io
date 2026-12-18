@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 2 — Types of Computers | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 1 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 2 of 260</p>
+  <h1>Types of Computers</h1>
+  <p class="lede">Computers come in many forms, from massive servers that run the internet to phones in your pocket. Each form factor is built for a different job. Today you learn what each type is for, how to compare them, and how to choose the right device for marketing work.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>The same basic parts (CPU, RAM, storage, input, output) appear in every computer. What changes is the <b>form factor</b>: the physical shape and design, which decides where the computer can be used, how powerful it can be, and how easily it can be upgraded.</p>
+
+    <div class="analogy">
+      <b>Think of vehicles</b>
+      A desktop is like a home workshop: powerful and fixed in place. A laptop is a car you can drive anywhere. A tablet is a bicycle: light and easy, but with fewer options. A phone is a pocket scooter: always with you, for quick trips. A server is a freight train: built to carry huge loads for many customers at once.
+    </div>
+
+    <h3>The main types, side by side</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Portability</th><th>Performance</th><th>Upgradability</th><th>Typical marketing use</th></tr></thead>
+      <tbody>
+        <tr><td><b>Desktop</b> (tower + monitor)</td><td>Low</td><td>High for the price</td><td>High (RAM, storage, GPU)</td><td>Main office computer, editing, reporting</td></tr>
+        <tr><td><b>All-in-one PC</b></td><td>Low</td><td>Moderate</td><td>Limited</td><td>Reception or shared desks, clean setups</td></tr>
+        <tr><td><b>Laptop</b></td><td>High</td><td>Varies widely</td><td>Limited (often RAM only)</td><td>Most marketers' main device</td></tr>
+        <tr><td><b>2-in-1 convertible</b></td><td>High</td><td>Moderate</td><td>Limited</td><td>Sketching, reviewing, presenting</td></tr>
+        <tr><td><b>Chromebook</b></td><td>High</td><td>Moderate (cloud-focused)</td><td>Low</td><td>Browser-based tools, light email and reporting</td></tr>
+        <tr><td><b>Tablet</b></td><td>Very high</td><td>Moderate</td><td>Very low</td><td>Reviewing content, presentations, mobile design</td></tr>
+        <tr><td><b>Smartphone</b></td><td>Very high</td><td>Moderate to high</td><td>None</td><td>Social posting, camera, quick checks, on-the-go</td></tr>
+        <tr><td><b>Workstation</b></td><td>Low to medium</td><td>Very high</td><td>High</td><td>Heavy video, 3D, large data work</td></tr>
+        <tr><td><b>Server</b></td><td>None (data centre)</td><td>Very high, shared</td><td>Designed for expansion</td><td>Hosts websites, email, databases, and ad backends</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Desktops and all-in-one PCs</h3>
+    <p>Desktops are built around a separate tower and monitor. Because there is room for larger cooling systems and full-size parts, they offer the best performance for the money and the most upgrade options. The trade-off is that they stay where they are. An all-in-one PC combines the computer and screen into a single unit, which saves space and reduces cable clutter, but it is usually harder to upgrade and can be harder to repair.</p>
+
+    <h3>Laptops, 2-in-1s, and Chromebooks</h3>
+    <p>A laptop packs the CPU, RAM, storage, screen, keyboard, and battery into one portable case. Modern laptops range from thin, light models for travel to heavy gaming or workstation models. A <b>2-in-1</b> convertible can fold or detach so the screen works as a tablet, which is useful for annotating a campaign plan or reviewing creative with a client. A <b>Chromebook</b> runs Google's ChromeOS and depends heavily on web apps and cloud storage. Chromebooks are inexpensive and secure, but they are limited for software that must run locally, such as some video editing programs.</p>
+
+    <h3>Tablets and smartphones</h3>
+    <p>Tablets and smartphones use touchscreens and are usually powered by <b>ARM</b> processors, which are designed for efficiency and long battery life. Most phones and tablets cannot be upgraded, so you choose the storage and RAM you need at purchase. Their biggest strength for marketers is mobility: you can post, check ad performance, approve creative, and respond to comments anywhere.</p>
+
+    <h3>Workstations and servers</h3>
+    <p>A <b>workstation</b> is a high-end desktop or laptop built for professional work such as 3D rendering, large video projects, or complex data analysis. It uses better components, error-correcting memory, and more powerful graphics cards. A <b>server</b> is a computer designed to provide services to other computers, usually all day, every day, often in a data centre. Servers host websites, email systems, databases, and the backends that ad platforms and analytics tools use. You will rarely use a server directly, but you rely on servers every time you visit a website or open a dashboard.</p>
+
+    <h3>Thin clients and cloud computing</h3>
+    <p>A <b>thin client</b> is a low-power device that does little processing itself and relies on a remote server for most of its work. Many business setups and Chromebooks follow this model. The idea is that software and data live in the cloud, so the device only needs to display results and send input. This is why a simple device can run complex tools like Google Analytics or a CRM: the heavy work happens elsewhere.</p>
+  </section>
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Choose the right tool for the job.</b> A campaign that needs quick approvals on the go calls for a phone or tablet. A month of heavy video editing calls for a workstation or a powerful laptop.</li>
+        <li><b>Advise clients and teams.</b> Clients often ask what device their staff should buy. Knowing the trade-offs lets you give a useful answer based on the work, not on brand names.</li>
+        <li><b>Plan for mobile.</b> Many ad platforms and websites see much of their traffic from phones. Understanding mobile devices helps you design ads, landing pages, and content that work on small screens.</li>
+        <li><b>Work across devices.</b> A campaign may start on a laptop, be reviewed on a tablet, and be posted from a phone. Knowing how each device fits in the workflow prevents friction.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> A boutique clothing brand wants its team to shoot and post Reels from the shop floor, review ad performance in the office, and present results to the owner on Monday. A smartphone handles the shoots, a laptop handles reporting and editing, and a tablet or 2-in-1 can review the presentation on the go. Matching each task to the right device saves time and money.</p>
+
+    <div class="sub">
+      <h3>Matching devices to marketing scenarios</h3>
+      <table>
+        <thead><tr><th>Scenario</th><th>Best-fit device</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Filming and posting short videos on location</td><td>Smartphone</td><td>Good camera, portable, instant upload</td></tr>
+          <tr><td>Daily reporting and ad management at a desk</td><td>Laptop or desktop</td><td>Full browser, multiple tabs, comfortable keyboard</td></tr>
+          <tr><td>Client presentations and reviews</td><td>Tablet or 2-in-1</td><td>Touch, annotation, and light weight</td></tr>
+          <tr><td>Browser-only analytics and email for a small team</td><td>Chromebook</td><td>Low cost, managed security, cloud-based tools</td></tr>
+          <tr><td>Heavy 4K video editing or 3D product renders</td><td>Workstation or high-spec laptop</td><td>Powerful CPU, GPU, and enough RAM</td></tr>
+          <tr><td>Hosting a company website or database</td><td>Server (usually a hosting provider's)</td><td>Runs all day for many visitors</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub">
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Choosing a tablet for heavy editing</b>
+        Tablets are excellent for reviewing and light design, but long video exports or complex layouts are usually faster on a laptop or desktop.</div>
+      <div class="callout warn"><b>Assuming a Chromebook can run everything</b>
+        Browser-based tools work well, but some desktop-only software will not run. Check the requirements before buying for a team.</div>
+      <div class="callout warn"><b>Ignoring upgradability</b>
+        A laptop with 8 GB of RAM soldered to the board cannot be upgraded later. Pick the right amount at purchase, not after you start to struggle.</div>
+      <div class="callout warn"><b>Thinking "mobile" means "phone only"</b>
+        Mobile marketing means designing for small screens and touch. Your work must look good on phones, but it is still built and reviewed on larger devices.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Complete these using the devices you have access to. If you only have one device, use it for Task A and read the spec sheets online for Task B.</p>
+
+    <div class="task">
+      <h3>Task A — Device inventory (8 min)</h3>
+      <p>List every computing device you own or regularly use (phone, laptop, tablet, desktop, and so on). For each one, write its type, the operating system, and one main job you use it for.</p>
+      <label><input type="checkbox" /> Listed at least three devices with type, operating system, and main job</label>
+      <label><input type="checkbox" /> Identified which device you would use for a Reel shoot, a report, and a client review</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Compare two devices (12 min)</h3>
+      <p>Choose two devices from different categories (for example, a laptop and a tablet, or a desktop and a phone). Find their spec sheets from the manufacturer's website. Compare screen size, weight or thickness, battery life, RAM, storage, and whether the storage or RAM can be upgraded.</p>
+      <label><input type="checkbox" /> Filled in a comparison of at least five specifications</label>
+      <label><input type="checkbox" /> Wrote one sentence on which device suits which marketing task, and why</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Recommend a device for a scenario (5 min)</h3>
+      <p>A small café owner asks you which device to buy so staff can post daily photos, check a simple email campaign, and take orders from a tablet. Write 60–100 words recommending one or two device types and explaining your reasons using this lesson's terms (form factor, portability, upgradability, cloud-based tools).</p>
+      <label><input type="checkbox" /> Recommendation names a device type and gives at least two reasons</label>
+      <label><input type="checkbox" /> Uses at least two terms from this lesson</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Form factor</dt><dd>The physical design and size of a computer, which affects portability, performance, and upgrades.</dd>
+      <dt>Desktop</dt><dd>A computer with a separate tower and monitor, designed to stay in one place.</dd>
+      <dt>Laptop</dt><dd>A portable computer with a built-in screen, keyboard, and battery.</dd>
+      <dt>2-in-1</dt><dd>A laptop whose screen folds back or detaches so it can also be used as a tablet.</dd>
+      <dt>Chromebook</dt><dd>A laptop running ChromeOS that relies mainly on web apps and cloud storage.</dd>
+      <dt>Tablet / smartphone</dt><dd>Touchscreen devices, usually with ARM processors and fixed (non-upgradable) internals.</dd>
+      <dt>Workstation</dt><dd>A high-performance computer for demanding professional tasks such as 3D rendering and large video projects.</dd>
+      <dt>Server</dt><dd>A computer that provides services, such as websites or databases, to other computers over a network.</dd>
+      <dt>Thin client</dt><dd>A low-power device that relies on a remote server for most of its processing.</dd>
+      <dt>Upgradability</dt><dd>How easily a device's parts, such as RAM or storage, can be replaced or expanded.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Read each explanation to see why the correct answer fits and why the others do not.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Previous: <a href="day-01.html">Day 1 — What Is a Computer?</a> · Up next: Day 3 — Input Devices</p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 2 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "Which type of computer is designed to stay at a fixed location, with a separate monitor and tower?", o: ["Desktop, a fixed computer with a separate monitor and tower", "Tablet, a flat touchscreen device for portable use", "Smartphone, a pocket device with a small touchscreen", "Smartwatch, a wrist device for alerts and fitness data"], a: 0,
+      e: "A desktop uses a separate tower and monitor. Its fixed design allows larger cooling and more upgrade options." },
+    { q: "Which device is typically the most portable, with a touchscreen and usually no built-in physical keyboard?", o: ["Desktop, a fixed tower with a separate monitor and keyboard", "Server, a rack device that serves data to many clients", "Tablet, a flat touchscreen device with no physical keyboard", "Workstation, a powerful computer for demanding professional tasks"], a: 2,
+      e: "Tablets are light and touch-based. Keyboards are usually optional accessories rather than built in." },
+    { q: "A workstation is best described as:", o: ["A cheap student laptop with basic office software", "A high-performance computer for demanding professional tasks", "A server in a data centre that serves many clients", "A smartphone with a large screen for everyday use"], a: 1,
+      e: "Workstations use stronger processors, graphics, and memory for work such as 3D rendering and large video projects." },
+    { q: "Servers are mainly designed to:", o: ["Play games at high frame rates on a home desk", "Store personal photos for one household only", "Edit video smoothly on a single desk computer", "Provide services and data to many clients over a network"], a: 3,
+      e: "Servers run continuously and serve websites, email, databases, and other services to many users at once." },
+    { q: "Which operating system does a Chromebook use?", o: ["ChromeOS, a Google operating system built around the web", "Windows Server, a Microsoft operating system for servers", "macOS only, Apple's desktop operating system for Macs", "iOS, the operating system used on iPhones and iPads"], a: 0,
+      e: "Chromebooks run ChromeOS, which is built around the browser and web apps. Windows Server is for servers, macOS is for Apple computers, and iOS is for iPhones and iPads." },
+    { q: "The main advantage of an all-in-one PC is:", o: ["It is the cheapest option available for buyers", "It is fully upgradable without replacing parts", "It combines the computer and screen in a space-saving design", "It has the longest battery life of any device type"], a: 2,
+      e: "An all-in-one PC puts the computer inside the monitor, which saves desk space. It is usually less upgradable and has no battery." },
+    { q: "Which device would a field photographer most likely use to upload photos while on location?", o: ["A server rack placed in a remote data centre", "A desktop tower sitting on a fixed office desk", "A workstation without a battery for field use", "A smartphone or tablet with a cellular connection"], a: 3,
+      e: "Phones and tablets are portable and can connect over cellular networks, which makes them ideal for uploading on location." },
+    { q: "A key trade-off of laptops compared with desktops is:", o: ["Lower battery capacity than any desktop computer", "Less performance per dollar and harder upgrades", "No built-in screen or keyboard at all", "No ability to connect to the internet at all"], a: 1,
+      e: "Laptops trade power and upgradability for portability. Their cooling and parts are compact, so they usually cost more for the same performance." },
+    { q: "Which device type is generally the easiest to upgrade, such as adding RAM or storage?", o: ["Desktop tower, with bays and slots for extra parts", "Smartphone, sealed with no user-replaceable parts", "Chromebook, with soldered memory and fixed storage", "Tablet, with a sealed battery and glued screen"], a: 0,
+      e: "Desktop towers have room for standard, replaceable parts. Phones, tablets, and many laptops have soldered or sealed components." },
+    { q: "The term 'thin client' refers to:", o: ["A laptop with a very thin screen and light frame", "A server that stores websites for public access", "A low-power device that relies on a remote server", "A protective case designed for a tablet device"], a: 2,
+      e: "A thin client does little of its own processing and sends work to a remote server. This is common in business and cloud setups." },
+    { q: "Smartphones are best described as:", o: ["Desktop replacements with large monitors and fixed power", "Servers that run websites and data services for teams", "Fixed workstations for heavy design and engineering work", "Pocket computers with touchscreens, cellular data, and cameras"], a: 3,
+      e: "Smartphones combine computing, connectivity, and a camera in a pocket-sized device, which is why they are so useful for marketing on the go." },
+    { q: "A marketer who needs to review ad dashboards while travelling is best served by:", o: ["A desktop computer kept at the office with no internet", "A laptop or tablet with a browser and a reliable connection", "A server rack installed in a remote data centre", "A printer connected to a local network for reports"], a: 1,
+      e: "Dashboards run in a browser, so any portable device with a good connection can do the job." },
+    { q: "Which device relies most on cloud storage and web apps?", o: ["Chromebook, which depends on cloud storage and web apps", "Workstation, built for heavy local processing tasks", "Desktop tower, with large local drives for files", "Server, which runs services for many client devices"], a: 0,
+      e: "Chromebooks are built around web apps and cloud storage, so they need less local storage and processing power." },
+    { q: "In marketing, 'mobile-first' design means:", o: ["Designing only for desktop screens with large layouts", "Assuming phones are the only devices people will use", "Designing the experience for small screens first, then scaling up", "Printing brochures that fit inside a mobile phone case"], a: 2,
+      e: "Mobile-first design starts with the smallest screen and adds detail for larger ones. Most people will see your content on a phone first." },
+    { q: "Which statement about smartphones and marketing is most accurate?", o: ["Most users never use phones to browse the web at all", "Phone users rarely click on ads of any kind", "Mobile traffic is irrelevant to most advertisers today", "Many websites and ad platforms see large mobile traffic shares"], a: 3,
+      e: "Mobile devices account for a large share of web traffic and ad engagement for many brands, so mobile experience matters." },
+    { q: "A dedicated graphics card (GPU) is most useful for:", o: ["Writing email and sending short messages every day", "3D rendering and video editing with heavy graphics work", "Reading text documents and spreadsheets on screen", "Typing notes and simple lists during meetings"], a: 1,
+      e: "A dedicated GPU speeds up graphics-heavy work such as 3D rendering, video effects, and some design tasks." },
+    { q: "Which is the most important consideration when choosing a laptop for field work?", o: ["Battery life and weight for working away from power", "RGB keyboard lighting and decorative case design", "The number of USB ports and card readers only", "The colour of the case and the sticker finish"], a: 0,
+      e: "For field work, you need a laptop that lasts through the day and is comfortable to carry. Lighting and colour matter far less." },
+    { q: "Which device is a 2-in-1 convertible?", o: ["A desktop tower with a separate monitor and keyboard", "A server rack that serves data to many clients", "A laptop whose screen detaches or folds to act as a tablet", "A smartwatch that tracks steps and sends alerts"], a: 2,
+      e: "A 2-in-1 combines a laptop and tablet in one device, so you can switch between typing and touch input." },
+    { q: "For heavy video editing, which device is least suitable?", o: ["A workstation with a professional graphics card", "A desktop with a dedicated graphics card and fast storage", "A high-end gaming laptop with a powerful graphics card", "A Chromebook with 4 GB RAM and no local video apps"], a: 3,
+      e: "Heavy video editing needs a capable processor, enough memory, and local software. A low-memory Chromebook without local editing apps cannot handle it." },
+    { q: "A marketer's main work computer should be chosen based on:", o: ["Brand name only, regardless of the actual work involved", "The tasks performed, plus budget and portability needs", "Screen colour and the look of the case design", "Whichever device is the most expensive on sale"], a: 1,
+      e: "The right device depends on the work you do most, how often you move, and your budget. Brand, colour, and price alone are poor guides." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("score").className = "score";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const pickedI = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === pickedI) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (pickedI === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` +
+      (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") +
+      (pct >= 80 ? " · Ready for Day 3" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>
