@@ -132,15 +132,19 @@
 
   <section class="live" aria-labelledby="live-h">
     <span class="tag">Abhi live</span>
-    <h2 id="live-h">Day 1: Computer kya hai?</h2>
-    <p>Input, processing, storage aur output, RAM kya karti hai, aur computer hang kyun hota hai. Notes ke saath ek practical task aur 20 sawaal ka quiz.</p>
-    <a class="btn btn-main" href="digital-marketing/day-01.html">Day 1 kholein</a>
+    <h2 id="live-h">Day 1 aur Day 2</h2>
+    <p><strong>Day 1: Computer kya hai?</strong> Input, processing, storage aur output, RAM kya karti hai, aur computer hang kyun hota hai.</p>
+    <p><strong>Day 2: Kaunsa computer, kis kaam ke liye?</strong> Desktop, laptop, phone aur workstation mein kaun sa kab kaam aata hai.</p>
+    <div class="cta">
+      <a class="btn btn-main" href="digital-marketing/day-01.html">Day 1 kholein</a>
+      <a class="btn btn-main" href="digital-marketing/day-02.html">Day 2 kholein</a>
+    </div>
   </section>
 
   <section aria-labelledby="map-h">
     <h2 id="map-h">Digital Marketing Program: 260 din ka rasta</h2>
-    <p>52 hafte, roz ek lesson. Neeche har chhota dabba ek din hai. Abhi sirf Day 1 live hai, baaki din ek ek karke judte jayenge.</p>
-    <div class="map" id="map" role="group" aria-label="Course map of 260 days. Day 1 is live. The other days are coming soon."></div>
+    <p>52 hafte, roz ek lesson. Neeche har chhota dabba ek din hai. Abhi Day 1 aur Day 2 live hain, baaki din ek ek karke judte jayenge.</p>
+    <div class="map" id="map" role="group" aria-label="Course map of 260 days. Days 1 and 2 are live. The other days are coming soon."></div>
     <div class="legend">
       <span><i class="on"></i>Live hai</span>
       <span><i></i>Jald aa raha hai</span>
@@ -178,11 +182,11 @@
     var frag = document.createDocumentFragment();
     for (var i = 1; i <= 260; i++) {
       var el;
-      if (i === 1) {
+      if (i === 1 || i === 2) {
         el = document.createElement('a');
         el.className = 'cell on';
-        el.href = 'digital-marketing/day-01.html';
-        el.setAttribute('aria-label', 'Day 1 kholein');
+        el.href = 'digital-marketing/day-0' + i + '.html';
+        el.setAttribute('aria-label', 'Day ' + i + ' kholein');
       } else {
         el = document.createElement('span');
         el.className = 'cell';
