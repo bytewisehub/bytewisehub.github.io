@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 3 — Input Devices | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 1 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 3 of 260</p>
+  <h1>Input Devices</h1>
+  <p class="lede">Every instruction you give a computer starts with an input device. Keyboards, mice, microphones, cameras, and scanners all turn something in the physical world into data the computer can process. Today you learn how the main input devices work and how they shape the marketing work you do every day.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>An <b>input device</b> converts a physical action or signal into data the computer can understand. Pressing a key, moving a mouse, speaking, or pointing a camera at a product are all inputs. The computer then processes that data and produces output, such as text on a screen or a saved video file.</p>
+
+    <div class="analogy">
+      <b>Think of a restaurant order</b>
+      The waiter taking your order is the input device. They listen to what you want (microphone), write it down (keyboard), or point at a menu item (touch screen). The kitchen does the work, and the plate that arrives is the output. A clear, accurate order makes the whole meal better, and so does good input.
+    </div>
+
+    <h3>The main categories of input</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Examples</th><th>What it captures</th></tr></thead>
+      <tbody>
+        <tr><td><b>Text input</b></td><td>Keyboard, on-screen keyboard, voice dictation</td><td>Letters, numbers, commands</td></tr>
+        <tr><td><b>Pointing input</b></td><td>Mouse, trackpad, touchscreen, stylus, graphics tablet</td><td>Position, movement, touch, pressure</td></tr>
+        <tr><td><b>Audio input</b></td><td>Microphone, headset mic</td><td>Sound waves</td></tr>
+        <tr><td><b>Visual input</b></td><td>Webcam, phone camera, scanner</td><td>Live images, video, or documents</td></tr>
+        <tr><td><b>Sensor input</b></td><td>GPS, accelerometer, barcode and QR scanners, NFC</td><td>Location, motion, or coded information</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How a keyboard works</h3>
+    <p>Under each key is a switch. Most keyboards arrange these switches in a grid called a <b>matrix</b>. When you press a key, a circuit connects two wires in the grid, and a small controller chip identifies which key was pressed by its row and column. The keyboard sends a code, called a <b>scan code</b>, to the computer. The operating system translates that code into a letter, and the application displays it. This happens in milliseconds, which is why typing feels instant.</p>
+
+    <h3>How a mouse and trackpad work</h3>
+    <p>Most modern mice use an <b>optical sensor</b>. A small light shines on the surface beneath the mouse, and a tiny camera takes rapid pictures of that surface. The sensor compares each picture with the last to work out how far and in which direction the mouse moved. A trackpad uses a similar principle, but it senses your finger's position on a flat surface using electrical signals. This is why a trackpad can support gestures such as pinch and swipe.</p>
+    <p><b>DPI</b> (dots per inch) describes how sensitive a mouse is: a higher DPI moves the cursor farther for the same hand movement. Designers often use a lower setting for precision, while gamers often use a higher one for speed.</p>
+
+    <h3>How a microphone and a webcam work</h3>
+    <p>A microphone contains a thin membrane that vibrates when sound waves hit it. That movement is converted into an electrical signal. The signal is then converted into digital data, a process called <b>analogue-to-digital conversion</b>. A webcam works in a similar way with light: a sensor records light at millions of points, and the computer assembles those points into an image many times per second.</p>
+
+    <h3>Touchscreens and styluses</h3>
+    <p>Most touchscreens use <b>capacitive</b> sensing. A transparent layer of the screen carries a tiny electrical charge, and your finger changes that charge where it touches. A stylus on a graphics tablet can also detect <b>pressure</b>, so a thick or thin line can be produced depending on how hard you press. This is why a graphics tablet is useful for drawing or annotating designs.</p>
+
+    <h3>Scanners, barcodes, and QR codes</h3>
+    <p>A <b>scanner</b> captures a printed page or photo as a digital image. A <b>barcode</b> stores a product number as a pattern of lines that a laser or camera can read. A <b>QR code</b> is a two-dimensional code that can store a web address, which is why it can link a printed poster or product box to a web page or offer.</p>
+  </section>
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Create better content.</b> Clear audio often matters more than video quality. A cheap microphone placed close to the speaker can improve a Reel more than an expensive camera.</li>
+        <li><b>Work faster.</b> Keyboard shortcuts, a good mouse or trackpad, and dictation save time on repetitive tasks such as writing captions, replying to comments, and building reports.</li>
+        <li><b>Connect print and digital.</b> QR codes on posters, packaging, and flyers take people from offline to online. Understanding how they work helps you test and track them.</li>
+        <li><b>Run better meetings.</b> A good webcam and microphone make client calls and team reviews clearer and more professional.</li>
+        <li><b>Support design and approvals.</b> A graphics tablet or stylus lets you sketch and mark up creative directly, which makes feedback faster.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> A marketer records a 45-second product video for an online store. The footage looks good, but the speaker's voice is faint and echoes. Viewers leave within seconds. The fix is not a new camera. It is a microphone placed close to the speaker and recorded in a quieter room. Input quality decides whether the output is usable.</p>
+
+    <div class="sub">
+      <h3>Matching input devices to marketing tasks</h3>
+      <table>
+        <thead><tr><th>Marketing task</th><th>Most useful input</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Writing captions, emails, and ad copy</td><td>Keyboard, plus dictation for drafts</td><td>Fast, accurate text entry</td></tr>
+          <tr><td>Recording product or Reel audio</td><td>External microphone or lav mic</td><td>Clear, close sound</td></tr>
+          <tr><td>Designing or marking up graphics</td><td>Graphics tablet or stylus</td><td>Pressure-sensitive, precise drawing</td></tr>
+          <tr><td>Turning a printed brochure into a digital file</td><td>Scanner or phone scanning app</td><td>Captures print as a clean digital file</td></tr>
+          <tr><td>Linking offline material to online content</td><td>QR code (read by phone camera)</td><td>Connects print to a web page</td></tr>
+          <tr><td>Running a live client review</td><td>Webcam and headset microphone</td><td>Clear picture and speech</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub">
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Ignoring audio</b>
+        Viewers forgive slightly soft video far more readily than muffled sound. Record audio close to the speaker and in a quiet space.</div>
+      <div class="callout warn"><b>Using a QR code without testing it</b>
+        Print a test copy and scan it with a phone before printing thousands. Check that it opens the correct, mobile-friendly page.</div>
+      <div class="callout warn"><b>Setting mouse speed by habit alone</b>
+        A cursor that is too fast or too slow makes precise design work tiring. Adjust pointer speed in Settings until small movements feel comfortable.</div>
+      <div class="callout tip"><b>Learn your shortcuts</b>
+        Shortcuts are the fastest input you have. Learning five a week builds real speed over the course of a year.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Work through these in order. Use the devices you have, and skip any that you do not own.</p>
+
+    <div class="task">
+      <h3>Task A — Input device audit (8 min)</h3>
+      <p>List every input device connected to your computer or phone. For each one, note its type (text, pointing, audio, visual, or sensor) and one marketing task it supports.</p>
+      <label><input type="checkbox" /> Listed at least three input devices with their category</label>
+      <label><input type="checkbox" /> Linked each device to one marketing task</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Test audio and pointing (12 min)</h3>
+      <p><b>Audio:</b> Open a voice recorder app. Record a 20-second sample from your normal speaking distance, then record the same sentence from twice as far away. Play both back and compare clarity.</p>
+      <p><b>Pointing:</b> In Windows, open <i>Settings → Bluetooth &amp; devices → Mouse</i> (or Trackpad) and adjust pointer speed. Draw a small square in a paint app, then a second square with a different speed setting. Note which felt more accurate.</p>
+      <label><input type="checkbox" /> Compared close and distant recordings and noted the difference</label>
+      <label><input type="checkbox" /> Tested two pointer speed settings and chose the one that suits precise work</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Create and test a QR code (5 min)</h3>
+      <p>Use a free, reputable QR code generator to create a code that links to a page you control or a neutral page such as your own profile. Print it or display it on screen, then scan it with a phone camera.</p>
+      <label><input type="checkbox" /> Generated a QR code that links to a web page</label>
+      <label><input type="checkbox" /> Scanned it with a phone and confirmed the correct page opened</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Input device</dt><dd>A device that sends data or commands into the computer.</dd>
+      <dt>Scan code</dt><dd>The code a keyboard sends to the computer to identify which key was pressed.</dd>
+      <dt>Optical sensor</dt><dd>A small camera and light inside a mouse that tracks movement across a surface.</dd>
+      <dt>DPI</dt><dd>Dots per inch. Describes how far the cursor moves for each inch of mouse movement.</dd>
+      <dt>Capacitive touchscreen</dt><dd>A screen that detects touch by sensing changes in an electrical charge.</dd>
+      <dt>Pressure sensitivity</dt><dd>The ability of a stylus or tablet to vary line thickness based on how hard you press.</dd>
+      <dt>Analogue-to-digital conversion</dt><dd>Turning a continuous signal, such as sound, into digital data the computer can process.</dd>
+      <dt>Barcode</dt><dd>A pattern of lines that stores a product number and can be read by a scanner.</dd>
+      <dt>QR code</dt><dd>A two-dimensional code that can store a web address and be read by a phone camera.</dd>
+      <dt>Dictation</dt><dd>Converting spoken words into typed text using speech recognition.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Read each explanation to see why the correct answer fits and why the others do not.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Previous: <a href="day-02.html">Day 2 — Types of Computers</a> · Up next: Day 4 — Output Devices</p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 3 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "Which of these is an input device?", o: ["Keyboard, which sends typed characters into the computer", "Monitor, which displays output on the screen", "Printer, which produces paper copies of files", "Speakers, which play sound out of the computer"], a: 0,
+      e: "A keyboard sends letters and commands into the computer. Monitors, printers, and speakers all deliver output." },
+    { q: "Which device converts sound into data the computer can process?", o: ["Speaker, which plays sound out of the computer", "Microphone, which converts sound into digital data", "Monitor, which displays images and text for viewing", "Printer, which produces paper copies of documents"], a: 1,
+      e: "A microphone turns sound waves into an electrical signal, then into digital data. A speaker does the reverse." },
+    { q: "What does a touchscreen detect?", o: ["Sound made by people speaking near the device", "Heat only, from the processor under the case", "Touch on the screen, detected by sensors under the glass", "Light levels in the room around the device"], a: 2,
+      e: "A touchscreen senses where your finger or stylus touches it, usually by detecting changes in an electrical charge." },
+    { q: "Which description best fits a graphics tablet?", o: ["A printer for producing large format posters", "A storage drive for saving large design files", "A monitor with unusually high screen resolution", "Pen-based input for drawing directly on a surface"], a: 3,
+      e: "A graphics tablet lets you draw with a pen that is detected for position and pressure. It is an input device, not a display or storage device." },
+    { q: "A scanner's main job is to:", o: ["Capture a physical document or image as digital data", "Print digital files onto paper for each client", "Store files permanently on a local drive", "Display video on a large screen for viewers"], a: 0,
+      e: "A scanner converts a printed page or photo into a digital file. Printing and displaying are output tasks." },
+    { q: "A barcode scanner is most useful for:", o: ["Printing shipping labels for parcels going out", "Reading product codes quickly at the point of sale", "Playing audio files through connected speakers", "Storing photos and videos on a local drive"], a: 1,
+      e: "A barcode scanner reads a product's code to identify it instantly, which is useful for stock checks and point-of-sale." },
+    { q: "How can a QR code help a marketing campaign?", o: ["By increasing the RAM available to the computer", "By cooling the processor during long sessions", "By linking printed material to a web page", "By replacing the keyboard on a laptop screen"], a: 2,
+      e: "A QR code connects a printed poster or package to a digital destination, which makes offline campaigns measurable." },
+    { q: "Which of these is a pointing device?", o: ["Keyboard, which types letters and commands", "Scanner, which copies paper into digital files", "Microphone, which records sound into the computer", "Trackpad, a touch surface for moving the cursor"], a: 3,
+      e: "A trackpad lets you move a cursor and select items by sensing finger position. The keyboard, scanner, and microphone do not point." },
+    { q: "An optical mouse tracks movement using:", o: ["A light sensor that captures images of the surface below", "Magnets inside the case that move a metal ball", "A camera mounted on the screen to watch the hand", "Sound waves bounced off the desk to find position"], a: 0,
+      e: "An optical mouse shines light on the surface and compares successive images to detect movement." },
+    { q: "What does DPI measure on a mouse?", o: ["Screen resolution measured in pixels per inch shown", "Battery life measured in hours of continuous use", "Sensitivity: how far the cursor moves for each inch of movement", "Printing speed measured in pages per minute output"], a: 2,
+      e: "DPI describes sensitivity. A higher DPI moves the cursor farther for the same movement, which affects precision." },
+    { q: "Why does audio quality matter in a Reel or video ad?", o: ["It sets the video file format used for uploads", "Poor audio drives viewers away from the video quickly", "It increases the RAM the computer has available", "It prints subtitles onto the screen automatically"], a: 1,
+      e: "Viewers tend to leave quickly when they cannot hear clearly. Good audio often matters more than slightly lower video quality." },
+    { q: "A webcam is best described as:", o: ["An output display that shows the picture only", "A storage device that keeps video files saved", "A printer that outputs images onto paper sheets", "A camera that captures live video as input"], a: 3,
+      e: "A webcam records live images and sends them to the computer, which makes it an input device." },
+    { q: "Which input method lets you type by speaking?", o: ["Dictation, which converts speech to text", "Printing, which sends documents to paper", "Scanning, which copies paper into digital files", "Backing up files, which copies data to storage"], a: 0,
+      e: "Dictation converts spoken words into text. It is useful for drafting captions, emails, and notes quickly." },
+    { q: "Which is a key advantage of keyboard shortcuts?", o: ["They make the computer print documents much faster overall", "They increase the storage space available on the drive", "They speed up common actions without moving to the mouse", "They reduce the screen brightness to save battery power"], a: 2,
+      e: "Shortcuts such as Ctrl+C and Ctrl+S let you act without reaching for the mouse, which saves time over a full day." },
+    { q: "Which input device is most suitable for adding a handwritten signature to a digital document?", o: ["A speaker that plays audio from the connected device", "A printer that produces paper output for signatures", "A monitor with a large display for viewing content", "A stylus or touchscreen for writing directly on the screen"], a: 3,
+      e: "A stylus or touchscreen captures handwriting as input, which makes it ideal for signing digital forms." },
+    { q: "Which statement about keyboards is accurate?", o: ["Keys send images directly to the screen display", "Each key press sends a code that identifies the key", "Keys store data permanently inside the keyboard", "Keys print each letter onto the paper beneath"], a: 1,
+      e: "Each key sends a scan code, and the operating system translates it into a character. Keys do not store or print anything." },
+    { q: "Which sensor helps a phone determine your location for location-based ads?", o: ["A GPS sensor that estimates the device's position", "A speaker that plays sound from the device itself", "A printer that outputs documents onto paper sheets", "A monitor that displays images and video content"], a: 0,
+      e: "A GPS sensor uses satellite signals to estimate position. Speakers, printers, and monitors do not sense location." },
+    { q: "The main purpose of a webcam in a client meeting is to:", o: ["Store recordings automatically on the local drive", "Print a still copy of your face on paper", "Send live video of you to other participants", "Control the volume of the speakers in the room"], a: 2,
+      e: "A webcam captures live video and sends it to the meeting, which lets others see you and read expressions." },
+    { q: "Which device is best for turning a printed brochure into a digital file quickly?", o: ["A mouse, which moves the pointer on screen", "A microphone, which records sound into the computer", "A touchpad, which moves the pointer on a laptop", "A scanner, which copies paper into digital files"], a: 3,
+      e: "A scanner captures the printed brochure as a digital file. The other devices cannot read printed pages." },
+    { q: "For most daily marketing work, which input combination is most important?", o: ["A microphone only, for recording voice notes", "A keyboard and mouse or trackpad for typing and pointing", "A scanner only, for copying paper documents", "A webcam only, for live video calls and presentations"], a: 1,
+      e: "Most marketing work is text-heavy and involves clicking through dashboards and tools, so a keyboard and pointing device matter most." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("score").className = "score";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const pickedI = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === pickedI) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (pickedI === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` +
+      (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") +
+      (pct >= 80 ? " · Ready for Day 4" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>
