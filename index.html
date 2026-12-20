@@ -132,19 +132,21 @@
 
   <section class="live" aria-labelledby="live-h">
     <span class="tag">Abhi live</span>
-    <h2 id="live-h">Day 1 aur Day 2</h2>
+    <h2 id="live-h">Day 1, Day 2 aur Day 3</h2>
     <p><strong>Day 1: Computer kya hai?</strong> Input, processing, storage aur output, RAM kya karti hai, aur computer hang kyun hota hai.</p>
     <p><strong>Day 2: Kaunsa computer, kis kaam ke liye?</strong> Desktop, laptop, phone aur workstation mein kaun sa kab kaam aata hai.</p>
+    <p><strong>Day 3: Input devices.</strong> Keyboard, mouse, microphone, camera aur scanner computer ko data kaise dete hain.</p>
     <div class="cta">
       <a class="btn btn-main" href="digital-marketing/day-01.html">Day 1 kholein</a>
       <a class="btn btn-main" href="digital-marketing/day-02.html">Day 2 kholein</a>
+      <a class="btn btn-main" href="digital-marketing/day-03.html">Day 3 kholein</a>
     </div>
   </section>
 
   <section aria-labelledby="map-h">
     <h2 id="map-h">Digital Marketing Program: 260 din ka rasta</h2>
-    <p>52 hafte, roz ek lesson. Neeche har chhota dabba ek din hai. Abhi Day 1 aur Day 2 live hain, baaki din ek ek karke judte jayenge.</p>
-    <div class="map" id="map" role="group" aria-label="Course map of 260 days. Days 1 and 2 are live. The other days are coming soon."></div>
+    <p>52 hafte, roz ek lesson. Neeche har chhota dabba ek din hai. Abhi Day 1, Day 2 aur Day 3 live hain, baaki din ek ek karke judte jayenge.</p>
+    <div class="map" id="map" role="group" aria-label="Course map of 260 days. Days 1 to 3 are live. The other days are coming soon."></div>
     <div class="legend">
       <span><i class="on"></i>Live hai</span>
       <span><i></i>Jald aa raha hai</span>
@@ -182,7 +184,7 @@
     var frag = document.createDocumentFragment();
     for (var i = 1; i <= 260; i++) {
       var el;
-      if (i === 1 || i === 2) {
+      if (i <= 3) {
         el = document.createElement('a');
         el.className = 'cell on';
         el.href = 'digital-marketing/day-0' + i + '.html';
