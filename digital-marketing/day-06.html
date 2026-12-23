@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 6 — What Is an Operating System? | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 2 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 6 of 260</p>
+  <h1>What Is an Operating System?</h1>
+  <p class="lede">Every app you use depends on an operating system (OS) to run. The OS manages the hardware, shares resources between programs, and gives you a way to work with the computer. Today you learn what an operating system does, the main types you will meet in marketing work, and why the OS you choose affects your tools, your privacy settings, and your team.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>An <b>operating system</b> is the main software on a computer. It starts when the computer turns on, controls the hardware, and runs the programs you use. Without it, a computer's processor, memory, and storage would sit idle, because nothing would tell them what to do.</p>
+
+    <div class="analogy">
+      <b>Think of a stage manager in a theatre</b>
+      The actors are your apps. The stage is the hardware. The stage manager decides who goes on stage, when, and which spotlights and props they can use, so the show runs without collisions. The audience sees the performance through the front of house, which is like the OS's user interface.
+    </div>
+
+    <h3>What an operating system does</h3>
+    <table>
+      <thead><tr><th>Job</th><th>What it means</th><th>Everyday example</th></tr></thead>
+      <tbody>
+        <tr><td><b>Manages the CPU</b></td><td>Decides which task runs when, so several apps can share the processor</td><td>Your browser and music app play at the same time</td></tr>
+        <tr><td><b>Manages memory</b></td><td>Gives each app its own space in RAM and prevents them overwriting each other</td><td>A crash in one app does not normally wipe another</td></tr>
+        <tr><td><b>Manages storage</b></td><td>Organizes files through a file system and keeps track of where data sits</td><td>Folders, file names, and permissions</td></tr>
+        <tr><td><b>Controls devices</b></td><td>Uses drivers to communicate with keyboards, printers, screens, and networks</td><td>Printing a flyer without knowing the printer's internal code</td></tr>
+        <tr><td><b>Provides an interface</b></td><td>Lets you work through windows, icons, menus, touch, or typed commands</td><td>The desktop, taskbar, and Start menu</td></tr>
+        <tr><td><b>Handles security and accounts</b></td><td>Controls who can log in, what they can access, and which apps can use sensitive data</td><td>A password at sign-in, or a location permission prompt</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The layers inside an operating system</h3>
+    <p>Most operating systems have two main layers. The <b>kernel</b> is the core. It runs with full access to the hardware and handles the most critical tasks, such as scheduling the CPU and managing memory. The layers above it, called <b>user space</b>, run apps and services with limited access. When an app wants to save a file or print a page, it makes a request to the OS through a set of rules called <b>system calls</b>. The OS checks the request and carries it out safely. This separation is why one badly behaved app usually cannot take down the whole system.</p>
+
+    <h3>From power-on to desktop</h3>
+    <ol>
+      <li><b>Firmware starts.</b> When you press the power button, firmware stored on the motherboard (BIOS or UEFI) checks the hardware and prepares it.</li>
+      <li><b>The bootloader runs.</b> Firmware finds the operating system on the storage drive and loads its startup program.</li>
+      <li><b>The kernel loads.</b> The core of the OS starts, loads drivers, and takes control of the hardware.</li>
+      <li><b>Services and the interface start.</b> Background services start, you sign in, and the desktop or home screen appears.</li>
+    </ol>
+    <p>This sequence explains why a computer shows a manufacturer logo before the Windows or macOS screen: the firmware and bootloader are working before the OS takes over.</p>
+
+    <h3>Types of operating systems</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Examples</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td><b>Desktop and laptop</b></td><td>Windows, macOS, Linux distributions, ChromeOS</td><td>Everyday computing, office work, design, and development</td></tr>
+        <tr><td><b>Mobile</b></td><td>Android, iOS, iPadOS</td><td>Phones and tablets, with touch and mobile-first apps</td></tr>
+        <tr><td><b>Server</b></td><td>Windows Server, many Linux distributions</td><td>Running websites, email, and databases for many users</td></tr>
+        <tr><td><b>Embedded</b></td><td>Simple systems in appliances, cars, and routers</td><td>Single-purpose devices with limited interfaces</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Operating systems, applications, and software types</h3>
+    <p><b>System software</b> keeps the computer working. It includes the OS, drivers, firmware, and utilities such as antivirus or disk tools. <b>Application software</b> does tasks for the user: writing documents, editing photos, running ad managers. Applications depend on the OS, so an app built for Windows will not normally run on macOS unless it has a version for both. Web apps avoid this problem because they run in a browser, which is itself an application that runs on most operating systems.</p>
+
+    <h3>Licensing and open source</h3>
+    <p>Operating systems and applications are licensed in different ways. <b>Proprietary</b> software has a licence that controls how it can be used, and it may cost money. <b>Open source</b> software publishes its source code, which others can inspect and modify under the terms of its licence. Linux is an example of open source, and many open source tools are free to use. Free does not always mean unrestricted, so always check the licence terms for business use.</p>
+  </section>
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Choose tools that work on your team's devices.</b> Some design and video programs run only on certain operating systems, and some are web-based. Knowing this prevents buying a tool nobody can open.</li>
+        <li><b>Troubleshoot app problems.</b> When a plugin or tool fails, checking the OS version and requirements is often the fastest fix.</li>
+        <li><b>Understand privacy changes.</b> Operating systems control what apps can access, such as location or advertising identifiers. These settings can change how much tracking data is available, which affects ad measurement and targeting.</li>
+        <li><b>Test content on the right platforms.</b> Mobile operating systems differ in layout, fonts, and behaviour. Knowing which OS your audience uses tells you what to test.</li>
+        <li><b>Keep the team secure.</b> Regular OS updates fix security flaws that could expose client accounts and campaign data.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> A small agency buys a video editing package for its designers, but it only runs on macOS, and half the team uses Windows. The problem is not the software's quality. It is a mismatch between the tool and the operating system. Checking the requirements before buying would have prevented a week of delays and a refund request.</p>
+
+    <div class="sub">
+      <h3>Matching operating system considerations to marketing work</h3>
+      <table>
+        <thead><tr><th>Marketing task</th><th>OS consideration</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Editing video or design in desktop software</td><td>Check the software's supported OS and version</td><td>Some programs need a specific platform</td></tr>
+          <tr><td>Managing ads and analytics</td><td>Use a supported browser on any OS</td><td>Browser-based tools run across platforms</td></tr>
+          <tr><td>Reviewing mobile app or website layouts</td><td>Test on both iOS and Android</td><td>Rendering and behaviour can differ</td></tr>
+          <tr><td>Running ad measurement and tracking</td><td>Understand the OS privacy controls on your audience's devices</td><td>Permissions shape the data available for attribution</td></tr>
+          <tr><td>Setting up a shared team device</td><td>Keep updates on and use separate user accounts</td><td>Limits risk to shared campaign data</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub">
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Buying software before checking the OS</b>
+        Read the minimum requirements first, including the OS version. Many tools need a recent release.</div>
+      <div class="callout warn"><b>Postponing updates</b>
+        Updates fix security holes that attackers use to steal accounts. Install them on a schedule rather than ignoring them for months.</div>
+      <div class="callout warn"><b>Assuming free software is free to use commercially</b>
+        Check the licence before using a free tool for client work or paid campaigns.</div>
+      <div class="callout tip"><b>Use separate accounts</b>
+        Give each person their own user account on shared devices. It keeps personal files and passwords separate from client work.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Complete these on your own computer. Keep the Task Manager or Activity Monitor open for Task B.</p>
+
+    <div class="task">
+      <h3>Task A — Identify your operating system (6 min)</h3>
+      <p><b>Windows:</b> Open <i>Settings → System → About</i> and note the edition, version, and system type (for example 64-bit). <b>Mac:</b> Apple menu → <i>About This Mac</i>. Also open the <i>Windows Update</i> or <i>Software Update</i> page to see whether updates are waiting.</p>
+      <label><input type="checkbox" /> Recorded the OS name, edition or version, and system type</label>
+      <label><input type="checkbox" /> Noted whether updates are pending, and when the last one was installed</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Separate system processes from applications (10 min)</h3>
+      <p>Open Task Manager (<b>Ctrl + Shift + Esc</b>) or Activity Monitor. In the Processes tab, sort by name. Group what you see into two lists: <b>applications</b> (programs you opened yourself) and <b>system or background processes</b> (run by the OS or services). Do not end any process you do not recognise.</p>
+      <label><input type="checkbox" /> Listed at least three applications you opened yourself</label>
+      <label><input type="checkbox" /> Listed at least three system or background processes and identified what each one does</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Check how your OS controls app access (9 min)</h3>
+      <p><b>Windows:</b> Open <i>Settings → Privacy &amp; security</i> and review <i>Location</i>, <i>Camera</i>, and <i>Microphone</i>. Note which apps have access. On a phone, open the privacy settings and review the same kinds of permissions, including any tracking or advertising controls.</p>
+      <label><input type="checkbox" /> Reviewed at least three permission categories</label>
+      <label><input type="checkbox" /> Wrote one sentence on how one permission change could affect a marketing tool or measurement</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Operating system (OS)</dt><dd>The main software that manages hardware and resources and provides a base for applications.</dd>
+      <dt>Kernel</dt><dd>The core of the OS. It controls hardware directly and schedules CPU and memory use.</dd>
+      <dt>Driver</dt><dd>Software that lets the OS communicate with a specific hardware device.</dd>
+      <dt>Firmware (BIOS / UEFI)</dt><dd>Low-level software on the motherboard that prepares hardware and starts the boot process.</dd>
+      <dt>Bootloader</dt><dd>A small program that loads the operating system from storage.</dd>
+      <dt>User interface</dt><dd>The way you interact with the OS: graphical (windows and icons), touch, or command-line.</dd>
+      <dt>System call</dt><dd>A request an application makes to the OS, such as saving a file or using the network.</dd>
+      <dt>System vs application software</dt><dd>System software keeps the computer running; application software performs tasks for the user.</dd>
+      <dt>Open source</dt><dd>Software whose source code is publicly available for inspection and modification under its licence.</dd>
+      <dt>Update</dt><dd>A patch or new version that fixes bugs, closes security holes, or adds features.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Read each explanation to see why the correct answer fits and why the others do not.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Previous: <a href="day-05.html">Day 5 — CPU, RAM, and Storage in Practice</a> · Up next: Day 7 — Windows Desktop and Taskbar</p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 6 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "The main role of an operating system is to:", o: ["Manage hardware and provide a base for applications to run", "Edit photos and video clips for social media posts", "Store the internet and everything connected to it", "Act as a web browser for opening and viewing websites"], a: 0,
+      e: "The OS controls hardware resources and gives applications a platform to run on. Editing photos and browsing are application tasks." },
+    { q: "Which of these is an example of a desktop operating system?", o: ["Google Docs, a web-based word processor for documents", "macOS, Apple's desktop operating system for Mac computers", "Gmail, a web-based email service from Google", "Canva, a web-based design tool for graphics and posts"], a: 1,
+      e: "macOS runs on desktop and laptop computers. Google Docs, Gmail, and Canva are applications, not operating systems." },
+    { q: "A kernel is:", o: ["A user application for writing and editing documents", "A type of monitor used for displaying the screen output", "The core part of the OS that controls hardware resources", "A file format used for saving images and sound"], a: 2,
+      e: "The kernel sits at the centre of the operating system and manages the CPU, memory, and devices directly." },
+    { q: "Device drivers are:", o: ["Apps for playing games on a home computer or a console device", "Cloud servers that store files for remote users to download online", "Paper trays that hold sheets of paper for the printer to feed", "Software that lets the OS communicate with a specific hardware device"], a: 3,
+      e: "Drivers translate general OS requests into commands a particular device understands, such as a specific printer or graphics card." },
+    { q: "During startup, firmware such as BIOS or UEFI is responsible for:", o: ["Initializing hardware and loading the bootloader at startup", "Creating advertisements for the product on the screen", "Opening web browsers as the computer starts up", "Deleting temporary files left behind by the apps"], a: 0,
+      e: "Firmware checks and prepares the hardware, then hands over to the bootloader, which loads the operating system." },
+    { q: "Which of these is an application rather than an operating system?", o: ["Windows 11, an operating system for personal computers", "Microsoft Excel, a spreadsheet application used for data", "The Linux kernel, the core of many operating systems", "Android, a mobile operating system used on phones"], a: 1,
+      e: "Excel is an application that users run for a task. Windows, Linux, and Android are operating systems." },
+    { q: "Windows Server is best described as:", o: ["A laptop operating system for students and home use", "A phone operating system for mobile devices and apps", "An operating system designed to run services for many users", "An email application for sending and receiving messages"], a: 2,
+      e: "Server operating systems run websites, email, databases, and other services for many users, often without a screen attached." },
+    { q: "In an operating system, the user interface is:", o: ["The keyboard, which sends typed characters to the system", "Only the screen, which shows the output to the user", "A driver for the printer, which controls printing jobs", "The way you interact with the system through windows and icons"], a: 3,
+      e: "The user interface is how you work with the OS, whether through a graphical desktop, touch, or typed commands." },
+    { q: "A command-line interface differs from a graphical interface because it:", o: ["Accepts typed commands rather than clicks on icons and menus", "Works only with touch input on a tablet or phone", "Cannot store files on the computer's drive at all", "Requires a printer to be connected before it will run"], a: 0,
+      e: "A command-line interface takes typed instructions. A graphical interface relies on windows, icons, and pointing." },
+    { q: "Which mobile operating system is developed by Google?", o: ["iOS, the mobile operating system developed by Apple", "Android, the mobile operating system developed by Google", "macOS, the desktop operating system developed by Apple", "Windows Server, a server operating system from Microsoft"], a: 1,
+      e: "Android is developed by Google. iOS and iPadOS are made by Apple, macOS is Apple's desktop OS, and Windows Server is for servers." },
+    { q: "Multitasking means that the operating system:", o: ["Runs only one app at a time to keep things simple", "Prints multiple copies of a document in the background", "Shares CPU time among several tasks running at once", "Copies files to another drive while the apps are running"], a: 2,
+      e: "The OS switches rapidly between tasks, or runs several at once on multiple cores, so each app appears to run at the same time." },
+    { q: "Memory management by the operating system ensures that:", o: ["Apps never use RAM because the operating system handles all of it", "More monitors can be connected to a single computer port at once", "Hardware costs less to buy because the system uses less memory overall", "Each app gets the memory it needs without overwriting another app's data"], a: 3,
+      e: "The OS allocates memory to each program and protects their data from one another. This is why one app crashing usually does not corrupt others." },
+    { q: "Open source software means that:", o: ["Its source code is publicly available and can be inspected and modified", "It is always free of any cost to the user, for ever, on every device", "It works only on servers and cannot be installed on a desktop computer", "It cannot be updated once it has been released to the public users"], a: 0,
+      e: "Open source makes the code visible and modifiable under licence terms. It does not automatically mean the software costs nothing, and licence terms still apply." },
+    { q: "Why does app compatibility matter for a marketing team?", o: ["Fonts change depending on the app that is used to open the file", "Some marketing tools only run on certain operating systems or platforms", "It changes the screen DPI of the monitor connected to the computer", "RAM is cleared every time a new app is opened by the user"], a: 1,
+      e: "A tool that does not run on your team's devices is useless to them. Checking compatibility before buying prevents wasted spending." },
+    { q: "Web-based marketing tools are often described as platform-independent because they:", o: ["Need a specific keyboard that only one brand produces", "Run only on servers and never on the user's device", "Run in a browser, so they work across many operating systems", "Print their results automatically to a connected printer"], a: 2,
+      e: "Browser-based tools run inside a web browser, which works on Windows, macOS, Linux, ChromeOS, and mobile systems." },
+    { q: "Which best describes the OS's role in privacy controls?", o: ["It sells advertising space to companies that run apps on the device", "It cuts electricity use of the device when it is idle for a while", "It prints the privacy policy for each installed app on request by the user", "It provides settings that control which apps can access location or advertising identifiers"], a: 3,
+      e: "Operating systems provide permission settings for sensitive data. Changes to these settings affect what apps and marketing tools can collect." },
+    { q: "A boot process begins when:", o: ["Power is switched on and firmware starts its checks", "A monitor is plugged in to a power outlet or socket", "A file is saved to a folder on the drive", "An app is closed by the user from the taskbar"], a: 0,
+      e: "Pressing the power button starts firmware, which checks hardware and begins the sequence that loads the OS." },
+    { q: "Which of these is an example of system software?", o: ["Photoshop, an application for editing images and graphics", "The Instagram app, a social platform for sharing photos", "A device driver, which lets the OS control a piece of hardware", "Canva, an application for designing posts and graphics"], a: 2,
+      e: "A device driver keeps hardware working for the OS and applications. Photoshop, Instagram, and Canva are application software." },
+    { q: "For a marketing team standardising its devices, the most important OS factor is:", o: ["The colour of the logo on the device's lid and the outer case", "The shop where the device was bought by the company's buyer", "The brand of the laptop case and its outer finish and colour", "Which OS the key tools and team need, plus security updates and support"], a: 3,
+      e: "The OS should support the tools your team relies on and receive security updates. Appearance and where you buy a device are less important." },
+    { q: "Why do operating systems receive updates?", o: ["To remove the CPU from the computer to save space", "To fix security vulnerabilities and bugs, and add new features", "To change the monitor size used by the operating system", "To delete all installed apps and their saved settings"], a: 1,
+      e: "Updates close security holes, fix bugs, and add improvements. Keeping them installed protects your data and your team." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("score").className = "score";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const pickedI = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === pickedI) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (pickedI === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` +
+      (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") +
+      (pct >= 80 ? " · Ready for Day 7" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>

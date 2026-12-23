@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 4 — Output Devices | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 1 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 4 of 260</p>
+  <h1>Output Devices</h1>
+  <p class="lede">Output devices show, print, or play the results of your work. A monitor lets you check a design, a printer produces a flyer, and speakers let you hear a video. Today you learn how screens, printers, and audio outputs work, and why the output device you check on can change what your audience sees.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>An <b>output device</b> takes data from the computer and presents it in a form people can perceive or use. Output is what the end user sees, hears, or holds. Monitors show images and text, printers produce paper copies, speakers and headphones produce sound, and haptic devices produce touch sensations such as vibration.</p>
+
+    <div class="analogy">
+      <b>Think of a shop window</b>
+      Your design file is the product in the back room. The output device is the window that customers see. A dull or badly lit window makes a good product look poor, and a window showing the wrong colours sells something different from what you made. Checking the output is how you make sure customers see what you intended.
+    </div>
+
+    <h3>The main categories of output</h3>
+    <table>
+      <thead><tr><th>Category</th><th>Examples</th><th>What it produces</th></tr></thead>
+      <tbody>
+        <tr><td><b>Visual (screen)</b></td><td>Monitor, laptop screen, phone screen, TV, projector</td><td>Images, text, and video</td></tr>
+        <tr><td><b>Print</b></td><td>Inkjet, laser, thermal, and 3D printers, plotters</td><td>Paper copies, labels, receipts, physical prototypes</td></tr>
+        <tr><td><b>Audio</b></td><td>Speakers, headphones, earbuds</td><td>Sound</td></tr>
+        <tr><td><b>Haptic</b></td><td>Phone vibration, game controller feedback</td><td>Touch sensations</td></tr>
+        <tr><td><b>Immersive</b></td><td>VR and AR headsets</td><td>Three-dimensional visual and audio experiences</td></tr>
+      </tbody>
+    </table>
+
+    <h3>How a screen creates an image</h3>
+    <p>A screen is a grid of tiny points called <b>pixels</b>. Each pixel contains red, green, and blue sub-pixels that glow at different brightness levels. Mixing those three colours creates every colour you see. This system is called <b>RGB</b> (red, green, blue), and it is how screens produce light.</p>
+    <p><b>Resolution</b> is the number of pixels across and down the screen. A 1920 × 1080 display ("Full HD") has about two million pixels. A 3840 × 2160 display ("4K") has about eight million. More pixels give sharper images and more room for content, but they also require a more powerful graphics processor to display them smoothly.</p>
+    <p><b>Refresh rate</b> is how many times per second the screen redraws the image, measured in hertz (Hz). A 60 Hz screen updates 60 times a second, and a 120 Hz screen updates twice as often. Higher refresh rates make scrolling and fast motion look smoother.</p>
+
+    <h3>Panel types and what they mean in practice</h3>
+    <p>The panel is the part of the monitor that produces the image. <b>LCD</b> panels use a backlight behind liquid crystals that control light. They are common and affordable. <b>IPS</b> is an LCD variant known for accurate colour and wide viewing angles, which is why it is popular with designers. <b>OLED</b> panels produce light from each pixel directly, so they can show true black and very high contrast. Each type has trade-offs in colour, brightness, price, and risk of image burn-in.</p>
+
+    <h3>Colour: RGB for screens, CMYK for print</h3>
+    <p>Screens mix light, so they use RGB. Printers mix ink on paper, which absorbs light, so they use <b>CMYK</b> (cyan, magenta, yellow, and black). Colours that look bright on a screen can look dull in print because inks cannot reproduce every colour that light can. This is why a design that looks perfect on your monitor may need adjustment before printing. Monitors also vary: a screen can be set too bright or too warm, which changes how colours look. Calibration tools and colour profiles help keep your work consistent.</p>
+
+    <h3>Printers: inkjet, laser, and beyond</h3>
+    <table>
+      <thead><tr><th>Type</th><th>How it works</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td><b>Inkjet</b></td><td>Sprays tiny droplets of liquid ink onto paper</td><td>Colour photos, small runs, proofs</td></tr>
+        <tr><td><b>Laser</b></td><td>Uses static electricity and toner powder fused onto paper with heat</td><td>Fast, sharp text in large volumes</td></tr>
+        <tr><td><b>Thermal</b></td><td>Heats specially coated paper to create images</td><td>Receipts and shipping labels</td></tr>
+        <tr><td><b>3D printer</b></td><td>Builds an object layer by layer from plastic or resin</td><td>Physical prototypes and mock-ups</td></tr>
+      </tbody>
+    </table>
+    <p><b>DPI</b> (dots per inch) describes how many ink dots a printer places per inch. For a high-quality printed piece, 300 DPI is a common standard, which means the file itself should contain enough detail for that resolution. This is different from screen resolution, which is measured in pixels.</p>
+
+    <h3>Audio and haptic outputs</h3>
+    <p>Speakers push air to create sound, while headphones place small drivers close to your ears. Headphones are often better for judging audio because they isolate you from room noise and reveal detail that a room may hide. Haptic outputs, such as the vibration motor in a phone, give touch feedback. Good haptic design can make an app or game feel more responsive.</p>
+  </section>
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Check creative properly.</b> Your work must look right on the screens your audience uses, which are often phones. Previewing on more than one screen catches problems early.</li>
+        <li><b>Prepare files for print.</b> Printed brochures, posters, and packaging need CMYK colour, 300 DPI images, and a bleed margin so the design is not cut off. Knowing this prevents costly reprints.</li>
+        <li><b>Present results clearly.</b> Clients judge your work by the screen or projector they see it on. Large, readable text and good contrast matter in every meeting.</li>
+        <li><b>Work more efficiently.</b> A second monitor lets you keep a dashboard open while you write, which reduces switching between windows.</li>
+        <li><b>Design for accessibility.</b> Choosing readable colour contrast and text size helps more people see your content clearly, including people with low vision.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> A café prints 500 flyers from a design that looked bright and clear on the marketer's screen. The printed version is muddy and the photo is blurry. The file was an RGB web image at screen resolution, not a CMYK print file at 300 DPI. A proof print and a file check would have caught the problem before the order.</p>
+
+    <div class="sub">
+      <h3>Matching output devices to marketing tasks</h3>
+      <table>
+        <thead><tr><th>Marketing task</th><th>Most useful output</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Designing social posts and banners</td><td>Colour-accurate monitor (IPS or calibrated)</td><td>Reliable colours for screen publishing</td></tr>
+          <tr><td>Printing flyers, posters, and brochures</td><td>Proof print on the printer you will use</td><td>Shows real colour and text before a large run</td></tr>
+          <tr><td>Checking a video ad's sound</td><td>Headphones, then speakers</td><td>Catches hiss, muddy voice, and imbalance</td></tr>
+          <tr><td>Presenting results to a client</td><td>Projector or large monitor</td><td>Shows charts and text to a room</td></tr>
+          <tr><td>Making a physical prototype or sample</td><td>3D printer</td><td>Lets clients hold the product idea</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub">
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Designing only on one screen</b>
+        A design that looks good on your bright laptop may be hard to read on a dim phone. Preview on at least two screens before publishing.</div>
+      <div class="callout warn"><b>Sending RGB screen files to a printer</b>
+        Ask the printer which colour profile and resolution they need, and export the file to match. Screen files often print dull or blurry.</div>
+      <div class="callout warn"><b>Skipping the proof</b>
+        A proof print costs little compared with a full print run that has a mistake in colour, size, or text.</div>
+      <div class="callout tip"><b>Check at real size</b>
+        Print or view the design at actual size. Small text that looks fine zoomed in often becomes unreadable at normal size.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Work through these in order. If you do not have a printer, use a PDF export for Task B and skip the physical print.</p>
+
+    <div class="task">
+      <h3>Task A — Check your display (8 min)</h3>
+      <p>Open <i>Settings → System → Display</i> on Windows (or the equivalent on Mac). Note the screen resolution, refresh rate (under Advanced display settings), and whether the scale is set to 100% or higher. Then open a plain white page and a page with a photo, and check whether the colours look natural.</p>
+      <label><input type="checkbox" /> Recorded resolution, refresh rate, and scale setting</label>
+      <label><input type="checkbox" /> Compared a white page and a photo, and noted anything that looked too bright, too warm, or washed out</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Check a design at real size and in print (10 min)</h3>
+      <p>Open any design or image. Export it as a PDF, then print the page at 100% scale. Measure a line of body text with a ruler. Check whether the text is readable at that size, and whether the colours match your screen.</p>
+      <label><input type="checkbox" /> Printed or exported the design at 100% scale</label>
+      <label><input type="checkbox" /> Noted one difference between the screen and print version, or confirmed they match</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Test audio on two outputs (7 min)</h3>
+      <p>Play a short video or podcast clip twice: first on your speakers, then on headphones. Listen for the voice level, background noise, and any distortion.</p>
+      <label><input type="checkbox" /> Listened on speakers and headphones and noted one difference</label>
+      <label><input type="checkbox" /> Wrote one sentence about which output you would trust for a final audio check, and why</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Output device</dt><dd>A device that presents data from the computer to the user, such as a screen, printer, or speaker.</dd>
+      <dt>Pixel</dt><dd>The smallest point of light on a screen, made of red, green, and blue sub-pixels.</dd>
+      <dt>Resolution</dt><dd>The number of pixels across and down a screen, such as 1920 × 1080.</dd>
+      <dt>Refresh rate</dt><dd>How many times per second a screen redraws the image, measured in hertz (Hz).</dd>
+      <dt>RGB</dt><dd>Red, green, and blue. The colour model used by screens, which mix light.</dd>
+      <dt>CMYK</dt><dd>Cyan, magenta, yellow, and black. The colour model used by printers, which mix ink.</dd>
+      <dt>IPS / OLED</dt><dd>Two common display panel types. IPS is known for accurate colour; OLED for deep blacks and contrast.</dd>
+      <dt>DPI</dt><dd>Dots per inch. The number of ink dots a printer places per inch, and the detail a print file needs.</dd>
+      <dt>Bleed</dt><dd>Extra image area beyond the trim edge of a printed piece, so the design reaches the edge after cutting.</dd>
+      <dt>Proof</dt><dd>A test print used to check colour, size, and text before a full print run.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Read each explanation to see why the correct answer fits and why the others do not.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Previous: <a href="day-03.html">Day 3 — Input Devices</a> · Up next: Day 5 — CPU, RAM, and Storage</p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 4 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "Which of these is an output device?", o: ["Monitor, which displays images and text for viewing", "Keyboard, which sends typed characters into the computer", "Scanner, which copies paper into digital files", "Microphone, which captures sound into the computer"], a: 0,
+      e: "A monitor displays results from the computer. The keyboard, scanner, and microphone all send data in." },
+    { q: "What does screen resolution describe?", o: ["The number of pixels across and down the screen", "How fast the screen refreshes each second", "How bright the screen can get at its peak", "The battery life of the device during use"], a: 0,
+      e: "Resolution is a pixel count, such as 1920 × 1080. Refresh rate, brightness, and battery life are separate properties." },
+    { q: "Refresh rate is measured in:", o: ["Gigabytes, a unit of storage capacity used for files and drives", "DPI, a measure of dots per printed inch on a printer or scanner", "Hertz (Hz), the number of refreshes per second", "Lumens, a measure of how much light a display or projector gives out"], a: 2,
+      e: "Refresh rate is the number of times per second the screen redraws the image, measured in hertz. Lumens measure brightness." },
+    { q: "Which colour model is used for printed material?", o: ["RGB, the light mixing model used by screens", "HEX, a six-character colour code for web use", "sRGB, a standard colour space for web and screens", "CMYK, the four inks used in colour printing"], a: 3,
+      e: "Printers mix ink, so they use CMYK. RGB and sRGB are screen colour models, and HEX is a way of writing RGB colours in code." },
+    { q: "Which printer type is usually best for sharp text in large volumes?", o: ["Laser printer, which produces sharp text quickly in volume", "Thermal label printer, which heats special paper to print", "3D printer, which builds objects layer by layer", "Inkjet photo printer, designed for high-quality photos"], a: 0,
+      e: "Laser printers fuse toner onto paper quickly, which makes them efficient for high-volume, sharp text. Thermal printers suit labels, and 3D printers make objects." },
+    { q: "Which resolution in DPI is a common standard for high-quality print?", o: ["72 DPI, a common standard for screen display only", "300 DPI, a common standard for high-quality printing", "10 DPI, a very low resolution for simple sketches", "5000 DPI, an extremely high resolution beyond most needs"], a: 1,
+      e: "300 DPI is a widely used standard for high-quality print. Screen files are often 72 or 96 pixels per inch, which is too low for sharp print." },
+    { q: "Which file is most appropriate for a web banner?", o: ["A CMYK 300 DPI TIFF prepared for print production", "A print-ready PDF with bleed marks for the printer", "An RGB PNG or JPG sized for the screen", "A hand-drawn sketch scanned at a low resolution"], a: 2,
+      e: "Web banners are displayed on screens, so RGB files sized for the screen are the right choice. Print files are built for a different colour model and resolution." },
+    { q: "Which output device would you use to make a physical prototype of product packaging?", o: ["Speaker, which plays sound out of the computer for the listener", "Headphones, which deliver sound privately to one listener at a time", "Monitor, which shows the design on a screen for the viewer to see", "3D printer, which builds a physical prototype layer by layer"], a: 3,
+      e: "A 3D printer builds physical objects layer by layer. The other devices produce sound or images only." },
+    { q: "Headphones are considered an output device because they:", o: ["Convert electrical signals into sound for the listener", "Capture sound from the room around the listener", "Store audio files on a built-in memory chip", "Display images on a small screen close to the eyes"], a: 0,
+      e: "Headphones take electrical signals from the computer and turn them into sound you hear." },
+    { q: "Why would a marketer use a second monitor?", o: ["To double the amount of RAM the computer has", "To increase the storage space on the drive", "To see more content at once and reduce switching", "To replace the keyboard for typing tasks"], a: 2,
+      e: "A second monitor lets you keep a dashboard, document, and design open together, which saves time." },
+    { q: "Which display panel type is known for deep blacks and high contrast?", o: ["Basic LCD TN panel, which is common and inexpensive", "OLED panel, which gives deep blacks and high contrast", "Dot-matrix display, which prints characters with pins", "Thermal display, which changes colour with heat"], a: 1,
+      e: "OLED panels produce light from each pixel directly, so they can switch off completely to show true black." },
+    { q: "Which of these is an example of haptic output?", o: ["Typing on a keyboard to enter text and commands", "Scanning a document to create a digital copy", "Recording audio through a microphone into a file", "Vibration feedback that a phone gives when touched"], a: 3,
+      e: "Haptic output uses touch sensations, such as vibration, to communicate with the user." },
+    { q: "Why does colour accuracy matter for designers?", o: ["It changes the file size of the image itself when the design is saved", "A screen showing wrong colours can lead to wrong printed results", "It increases the battery life of the device during long editing sessions", "It adds sound effects to the design file as it is exported"], a: 1,
+      e: "If your screen shows colours inaccurately, your design may look different when printed or published. Accurate colour keeps the result consistent." },
+    { q: "Which is a benefit of printing a proof before a large print run?", o: ["It makes the file smaller so it sends faster to the client team", "It improves audio quality in the final output of the design", "It catches errors in colour, size, and text before a full run", "It replaces the design brief with a test print of the artwork"], a: 2,
+      e: "A proof lets you see the real printed result and fix problems cheaply, before the full order." },
+    { q: "A projector is best used for:", o: ["Typing long documents at a comfortable desk", "Storing files on a drive for later use", "Cooling the computer during heavy processing", "Showing presentations to a room of people at once"], a: 3,
+      e: "Projectors enlarge the screen image onto a wall or screen so a group can see it at once." },
+    { q: "What does 'bleed' mean in print design?", o: ["Ink soaking through the paper from the back of the printed sheet", "Extra image area beyond the trim edge to avoid white edges", "Low printer quality caused by a dirty nozzle on the print head", "A delay in printing caused by a slow queue on the network printer"], a: 1,
+      e: "Bleed extends the design a few millimetres past the cut line, so that trimming does not leave a white border." },
+    { q: "Which statement about checking audio is most accurate?", o: ["Headphones isolate you from room noise and reveal detail", "Speakers are always the better choice for checking audio", "Audio quality cannot be checked before publishing a clip", "Headphones only play music and cannot check audio"], a: 0,
+      e: "Headphones block out room sound, so they make voice clarity, hiss, and imbalance easier to hear." },
+    { q: "Which device is typically used for receipts and shipping labels?", o: ["3D printer, which builds physical objects from plastic", "Plotter, which draws large technical drawings with pens", "Thermal printer, which heats paper to print receipts and labels", "Photo inkjet printer, which prints high-quality photographs"], a: 2,
+      e: "Thermal printers heat special paper to create images without ink or toner, which suits receipts and labels." },
+    { q: "Which setting most affects how smooth fast scrolling or motion looks on a screen?", o: ["DPI, which describes the density of a printed image", "Print quality, which depends on the printer settings chosen", "Paper size, which sets the physical size of the output", "Refresh rate, which affects how smooth motion looks"], a: 3,
+      e: "A higher refresh rate redraws the image more often, which makes fast motion look smoother. DPI relates to printing." },
+    { q: "A team presenting results to a client should prioritise:", o: ["The smallest possible text so more fits on screen", "A clearly readable display with large text for everyone", "The highest DPI printer available for a handout", "Hidden speakers placed behind the presentation screen"], a: 1,
+      e: "Clients need to read the content from across a room, so large text, strong contrast, and a reliable screen or projector matter most." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("score").className = "score";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const pickedI = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === pickedI) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (pickedI === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` +
+      (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") +
+      (pct >= 80 ? " · Ready for Day 5" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Day 5 — CPU, RAM, and Storage in Practice | Digital Marketing Program</title>
+<style>
+  :root {
+    --bg: #f7f8fb; --panel: #ffffff; --panel-2: #eef1f7; --line: #dde3ee;
+    --text: #141a2b; --muted: #5d6881; --accent: #0f9d8a; --amber: #b7791f;
+    --ok: #15803d; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .crumb { font-size: .8rem; color: var(--muted); margin-bottom: 18px; }
+  .crumb a { color: var(--accent); text-decoration: none; }
+  .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: 14px; }
+  .lede { color: var(--muted); font-size: 1.04rem; max-width: 680px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .meta span { background: var(--panel); border: 1px solid var(--line); border-radius: 100px; padding: 5px 12px; font-size: .8rem; color: var(--muted); }
+
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-top: 22px; }
+  h2 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 small { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: #e6f6f3; padding: 3px 9px; border-radius: 100px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 6px; }
+  p + p { margin-top: 10px; }
+  ul, ol { padding-left: 20px; }
+  li + li { margin-top: 6px; }
+
+  .analogy { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin: 16px 0; }
+  .analogy b { display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  thead th { border-top: 0; }
+
+  .job { background: #fffbeb; border: 1px solid #f5e0a3; border-radius: 12px; padding: 18px 20px; }
+  .job h3 { margin-top: 0; color: var(--amber); }
+
+  .sub { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--line); }
+  .callout { border-radius: 12px; padding: 14px 16px; margin: 16px 0; font-size: .95rem; }
+  .callout.warn { background: #fef2f2; border: 1px solid #fecaca; }
+  .callout.tip { background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .callout b { display: block; margin-bottom: 3px; }
+
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 12px; }
+  .task h3 { margin-top: 0; }
+  .task label { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; cursor: pointer; }
+  .task input { margin-top: 5px; accent-color: var(--accent); }
+
+  .terms dt { font-weight: 700; margin-top: 10px; }
+  .terms dd { color: var(--muted); margin-left: 0; }
+
+  .quiz-intro { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+  .q { border-top: 1px solid var(--line); padding: 18px 0; }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q-title { font-weight: 600; margin-bottom: 8px; }
+  .q-title span { color: var(--accent); margin-right: 6px; }
+  .opts { display: flex; flex-direction: column; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { background: var(--panel-2); }
+  .opt input { margin-top: 4px; accent-color: var(--accent); }
+  .opt .letter { font-weight: 700; color: var(--muted); min-width: 18px; }
+  .opt.correct { border-color: var(--ok); background: #ecfdf3; }
+  .opt.wrong { border-color: var(--bad); background: #fef2f2; }
+  .exp { display: none; font-size: .88rem; color: var(--muted); margin-top: 8px; padding-left: 4px; }
+  .exp.show { display: block; }
+
+  .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: var(--panel-2); color: var(--text); }
+  .score { font-weight: 700; font-size: 1.05rem; }
+  .score.good { color: var(--ok); }
+  .score.low { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 36px; }
+  footer a { color: var(--accent); }
+
+  /* mobile: let wide tables scroll inside their own box instead of pushing the page sideways */
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; max-width: 100%; } td, th { min-width: 110px; } }
+
+  /* mobile-wrap */ @media (max-width: 600px) { code, kbd { white-space: normal; overflow-wrap: anywhere; } p, li, label, span { overflow-wrap: break-word; } .opt > * { min-width: 0; } span { white-space: normal !important; } label { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="crumb">Phase 1 · Computer Foundations · Week 1 · <a href="digital-marketing-curriculum-v2.html">← Back to curriculum</a></p>
+
+  <p class="eyebrow">Day 5 of 260</p>
+  <h1>CPU, RAM, and Storage in Practice</h1>
+  <p class="lede">On Day 1 you met the three main parts of a computer. Today you learn how they work together as a system, how to read their specifications, and how to find out which one is holding your work back. These skills help you buy the right device, fix slowdowns, and keep campaign files organized.</p>
+  <div class="meta">
+    <span>⏱ 60 minutes</span>
+    <span>Lesson 20 min · Practice 25 min · Quiz 15 min</span>
+    <span>20 MCQs</span>
+  </div>
+
+  <!-- 1. CONCEPT -->
+  <section>
+    <h2>1. The core idea <small>Concept</small></h2>
+    <p>A computer does not rely on one part alone. The CPU, memory, and storage form a <b>memory hierarchy</b>: a chain of places where data can sit, arranged from the fastest and smallest to the slowest and largest. Work moves up that chain when it is needed, and back down when it is finished. Most slowdowns happen when data has to travel further down the chain than it should.</p>
+
+    <div class="analogy">
+      <b>Think of a workspace</b>
+      Your hands hold the tool you are using right now (CPU registers). Your desk holds the tools for the current job (cache and RAM). Your bookshelf holds the materials for this month (SSD). Your storage room holds old projects (HDD or external drive). Working from the desk is quick. Walking to the storage room for every step makes the job slow.
+    </div>
+
+    <h3>The memory and storage hierarchy</h3>
+    <table>
+      <thead><tr><th>Level</th><th>Speed</th><th>Typical size</th><th>Keeps data after shutdown?</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>CPU registers</td><td>Fastest</td><td>Bytes to a few kilobytes</td><td>No</td><td>Values the CPU is working on right now</td></tr>
+        <tr><td>CPU cache (L1, L2, L3)</td><td>Very fast</td><td>Kilobytes to tens of megabytes</td><td>No</td><td>Data the CPU uses most often</td></tr>
+        <tr><td>RAM</td><td>Fast</td><td>8–32 GB in most laptops</td><td>No</td><td>Open apps and files</td></tr>
+        <tr><td>SSD</td><td>Much slower than RAM</td><td>256 GB–2 TB common</td><td>Yes</td><td>Operating system, apps, active projects</td></tr>
+        <tr><td>HDD or external drive</td><td>Slowest local option</td><td>1 TB–20 TB common</td><td>Yes</td><td>Archives, backups, large libraries</td></tr>
+      </tbody>
+    </table>
+    <p>The pattern is consistent: as speed rises, capacity falls and cost per gigabyte rises. Good system design keeps the data you need most at the top of the chain.</p>
+
+    <h3>Reading a specification sheet</h3>
+    <p>Manufacturers list the specifications that matter most to performance. Knowing what each term means lets you compare devices quickly.</p>
+    <table>
+      <thead><tr><th>Component</th><th>Spec</th><th>What it tells you</th></tr></thead>
+      <tbody>
+        <tr><td>CPU</td><td>Core and thread count</td><td>How many tasks can run in parallel</td></tr>
+        <tr><td>CPU</td><td>Base and boost clock (GHz)</td><td>Normal speed and the short-term peak speed</td></tr>
+        <tr><td>CPU</td><td>Generation or model number</td><td>Newer generations usually do more work per clock cycle</td></tr>
+        <tr><td>RAM</td><td>Capacity (GB)</td><td>How much work can stay open at once</td></tr>
+        <tr><td>RAM</td><td>Type (for example DDR4 or DDR5) and speed (MT/s)</td><td>Memory generation and data rate; capacity usually matters more</td></tr>
+        <tr><td>RAM</td><td>Single or dual channel</td><td>Two matching sticks in dual channel give more bandwidth</td></tr>
+        <tr><td>Storage</td><td>Interface (SATA or NVMe) and form factor (2.5-inch or M.2)</td><td>Connection type and physical size</td></tr>
+        <tr><td>Storage</td><td>Read and write speed (MB/s)</td><td>How quickly files open and save</td></tr>
+        <tr><td>SSD</td><td>TBW (terabytes written)</td><td>Rated write endurance over the drive's life</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Why 1 TB shows as less in Windows</h3>
+    <p>Drive manufacturers count 1 TB as 1,000,000,000,000 bytes. Windows counts storage in binary units, where 1 GB is 1,024 MB, so a drive sold as 1 TB appears as roughly 931 GB. Nothing is missing. The system and recovery partitions also take a small share of the space. When you plan a project, base your estimate on the usable space the system reports.</p>
+
+    <h3>Finding the bottleneck</h3>
+    <p>A <b>bottleneck</b> is the part of the system that limits everything else. When a task is slow, look at which resource is close to its maximum:</p>
+    <ul>
+      <li><b>CPU at or near 100%:</b> the processor is the limit. Closing background tasks or waiting for the job to finish may be the only fix.</li>
+      <li><b>Memory near full, with heavy disk activity:</b> the system is swapping data to storage. Closing apps or adding RAM helps most.</li>
+      <li><b>Disk at or near 100%, with low CPU and memory use:</b> storage is the limit. A faster SSD or freeing space usually helps.</li>
+    </ul>
+    <p>Checking the Performance tab in Task Manager is usually enough to tell which case you are in.</p>
+
+    <h3>Upgrading: what is possible and what helps most</h3>
+    <p>Many laptops allow RAM or SSD upgrades, but some have memory soldered to the board or a CPU that cannot be replaced. Before you buy, check the manufacturer's maintenance guide. For older machines with a hard drive, replacing the drive with an SSD usually gives the biggest improvement in everyday responsiveness.</p>
+  </section>
+
+  <!-- 2. JOB PURPOSE -->
+  <section>
+    <h2>2. Why this matters in digital marketing <small>Job purpose</small></h2>
+    <div class="job">
+      <h3>What this topic helps you do on the job</h3>
+      <ul>
+        <li><b>Buy the right device for the budget.</b> Reading specs lets you choose a device that meets your workload, rather than paying for features you will not use.</li>
+        <li><b>Diagnose slowdowns quickly.</b> When an export or dashboard is slow, you can tell whether the CPU, memory, or disk is the limit, and fix the right thing.</li>
+        <li><b>Protect campaign assets.</b> Video libraries, photo shoots, and design files take up a lot of space. Knowing how storage fills up helps you plan archives and backups before the drive is full.</li>
+        <li><b>Avoid mid-project failures.</b> A full disk can stop an export or cause a save to fail. Monitoring free space prevents losing a day's work.</li>
+      </ul>
+    </div>
+    <p style="margin-top:14px;"><b>Example:</b> A marketer's laptop starts taking several minutes to export a Reel. Task Manager shows the disk at 100% while the CPU is only at 20%. The SSD has only 4% free space. The fix is to move old project footage to an external drive and clear temporary files. Buying a faster processor would have wasted money.</p>
+
+    <div class="sub">
+      <h3>Matching hardware priorities to marketing roles</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Priority</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Social media manager</td><td>RAM (16 GB) and a good SSD</td><td>Many tabs, scheduling tools, and image editing at once</td></tr>
+          <tr><td>Video editor for Reels</td><td>CPU cores, 16 GB+ RAM, NVMe SSD</td><td>Rendering and fast access to large clips</td></tr>
+          <tr><td>Analytics specialist</td><td>RAM and a reliable browser</td><td>Large dashboards and exports in the browser</td></tr>
+          <tr><td>Archivist of campaign assets</td><td>Large HDD or external drive, plus cloud</td><td>Big, cheap, long-term storage</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub">
+      <h3>Common mistakes beginners make</h3>
+      <div class="callout warn"><b>Buying more storage when memory is the limit</b>
+        A 2 TB drive does not fix a laptop that runs out of RAM with three apps open.</div>
+      <div class="callout warn"><b>Filling the SSD to the top</b>
+        Drives need free space to run well. Keep at least 10–20% free so the system can manage files and wear evenly.</div>
+      <div class="callout warn"><b>Choosing 4 GB of RAM for marketing work</b>
+        Browser tabs, design tools, and dashboards quickly exceed that. Aim for 8 GB as a minimum and 16 GB for heavier work.</div>
+      <div class="callout tip"><b>Treat storage as a plan, not a pile</b>
+        Name folders by client, campaign, and date. Clear, consistent organization saves hours when you need a file in a hurry.</div>
+    </div>
+  </section>
+
+  <!-- 3. PRACTICAL -->
+  <section>
+    <h2>3. Practical tasks <small>25 minutes</small></h2>
+    <p>Complete these in order. Keep your Task Manager or Activity Monitor open for Tasks B and C.</p>
+
+    <div class="task">
+      <h3>Task A — Read your spec sheet and calculate usable space (8 min)</h3>
+      <p>Find your device's CPU, RAM, and storage specifications (Settings → System → About, or the manufacturer's site). Note the advertised storage size. Then open <i>Settings → System → Storage</i> and record the usable total shown there.</p>
+      <label><input type="checkbox" /> Recorded CPU model, cores, RAM size, and storage type</label>
+      <label><input type="checkbox" /> Compared advertised and usable storage, and explained the difference in one sentence</label>
+    </div>
+
+    <div class="task">
+      <h3>Task B — Find your biggest storage users and free space (10 min)</h3>
+      <p>In <i>Settings → System → Storage</i>, select the category that uses the most space (often Videos, Documents, or Apps). Identify the three largest items. Use <i>Storage Sense</i> or <i>Temporary files</i> to remove files you no longer need. Do not delete anything you are unsure about.</p>
+      <label><input type="checkbox" /> Identified the three largest storage users</label>
+      <label><input type="checkbox" /> Freed at least 1 GB, or confirmed that your drive already has enough free space</label>
+    </div>
+
+    <div class="task">
+      <h3>Task C — Identify the bottleneck (7 min)</h3>
+      <p>Open three or four browser tabs and a document or spreadsheet. Start a file copy or a large download. In Task Manager's Performance tab, watch CPU, Memory, and Disk. Write down which one reaches the highest percentage, and what that tells you about the limit.</p>
+      <label><input type="checkbox" /> Recorded the peak percentage for CPU, memory, and disk</label>
+      <label><input type="checkbox" /> Wrote one sentence naming the bottleneck and one way to ease it</label>
+    </div>
+  </section>
+
+  <!-- 4. KEY TERMS -->
+  <section>
+    <h2>4. Key terms <small>Reference</small></h2>
+    <dl class="terms">
+      <dt>Memory hierarchy</dt><dd>The layered arrangement of storage, from fast and small (registers, cache, RAM) to slow and large (SSD, HDD).</dd>
+      <dt>Cache</dt><dd>A small, very fast memory close to the CPU that holds frequently used data.</dd>
+      <dt>Core and thread</dt><dd>A core is an independent processing unit. A thread is a stream of work a core can handle, which some cores process two at a time.</dd>
+      <dt>Boost clock</dt><dd>The short-term higher speed a CPU can run at when power and temperature allow.</dd>
+      <dt>Dual channel</dt><dd>Using two matching RAM sticks so the CPU reaches memory through two paths, which increases bandwidth.</dd>
+      <dt>NVMe / SATA</dt><dd>Two storage connection types. NVMe is faster and connects directly to the motherboard; SATA is older and slower.</dd>
+      <dt>M.2</dt><dd>A compact form factor for SSDs that plugs directly into the motherboard.</dd>
+      <dt>TBW</dt><dd>Terabytes written. The rated amount of data an SSD can write over its life.</dd>
+      <dt>Bottleneck</dt><dd>The component that limits overall performance at a given moment.</dd>
+      <dt>Swapping</dt><dd>Moving data from RAM to storage when memory is full, which is slower and causes lag.</dd>
+    </dl>
+  </section>
+
+  <!-- 5. QUIZ -->
+  <section id="quiz">
+    <h2>5. Quiz: 20 questions <small>15 minutes</small></h2>
+    <p class="quiz-intro">Choose one answer per question, then press <b>Check answers</b>. Read each explanation to see why the correct answer fits and why the others do not.</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="check">Check answers</button>
+      <button class="ghost" id="reset">Try again</button>
+      <span class="score" id="score"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Previous: <a href="day-04.html">Day 4 — Output Devices</a> · Up next: Day 6 — What Is an Operating System?</p>
+    <p style="margin-top:6px;">Digital Marketing Program · Day 5 of 260</p>
+  </footer>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: "Which list shows the memory hierarchy from fastest to slowest?", o: ["Registers, cache, RAM, SSD, HDD", "HDD, SSD, RAM, cache, registers", "RAM, cache, HDD, SSD, registers", "SSD, HDD, RAM, cache, registers"], a: 0,
+      e: "Registers are closest to the CPU and fastest. Cache, RAM, SSD, and HDD follow, each slower and larger than the last." },
+    { q: "Why does a 1 TB drive show less than 1 TB in Windows?", o: ["The drive is faulty and needs replacing soon with a new one", "Manufacturers count in decimal units, while Windows uses binary", "The operating system uses half the space on the drive for itself", "The RAM takes the rest of the capacity on the drive while running"], a: 1,
+      e: "Manufacturers count 1 TB as 1,000 GB. Windows uses 1,024-based units, so the same drive appears smaller. System partitions take a little more." },
+    { q: "Dual-channel memory means:", o: ["Two CPUs are installed on the same motherboard to share the work", "RAM is split into two separate storage drives for faster saving", "Two matching RAM sticks let the CPU reach memory through two paths", "The cache memory is doubled in size to speed up the processor"], a: 2,
+      e: "Dual channel uses two matching sticks so data can move over two paths at once, which increases memory bandwidth." },
+    { q: "Which storage option is generally the fastest of these?", o: ["A 2.5-inch hard disk drive with a spinning platter", "A SATA SSD, which connects through the older SATA interface", "A USB flash drive, which connects through a USB port", "An NVMe SSD, which connects directly over the PCIe bus"], a: 3,
+      e: "NVMe SSDs connect directly through a fast interface and are typically the fastest common consumer storage." },
+    { q: "A CPU's boost clock refers to:", o: ["A temporary higher speed the CPU reaches when power and cooling allow", "The speed at which the system memory transfers data to the CPU", "The write speed of an SSD when storing large files for projects", "The number of cores that can run tasks at the same time in parallel"], a: 0,
+      e: "Boost clock is the short-term peak speed. Sustained performance depends on cooling and power limits." },
+    { q: "TBW on an SSD spec sheet indicates:", o: ["The total number of terabytes the manufacturer has sold", "The rated write endurance of the drive over its life", "The battery life of a laptop using the drive", "The read speed of the drive when loading files"], a: 1,
+      e: "TBW (terabytes written) is the rated amount of data the drive can write over its lifetime. It is an endurance rating." },
+    { q: "CPU use is low, the disk is at 100%, and a project feels slow. The most likely bottleneck is:", o: ["The CPU, which is idle and waiting on the disk", "The keyboard, which sends input more slowly than normal", "Storage (disk), which is at 100% and slowing everything down", "The monitor, which is refreshing the display too often"], a: 2,
+      e: "When the disk is saturated while the CPU is idle, the disk is the limit. Faster storage or freeing space would help." },
+    { q: "Which upgrade usually gives the biggest responsiveness boost on an older laptop with a hard drive?", o: ["Buying a bigger monitor for more screen space", "Buying a faster mouse for smoother pointer movement", "Buying a new printer for faster document output", "Replacing the hard drive with an SSD for faster access"], a: 3,
+      e: "Replacing an HDD with an SSD dramatically speeds up startup, file opening, and saving. Other options do not affect core system speed." },
+    { q: "Storage Sense in Windows is used to:", o: ["Free space by removing temporary and unneeded files", "Increase the amount of RAM installed in the machine", "Boost the CPU clock speed for heavy processing work", "Print documents from the computer to a connected printer"], a: 0,
+      e: "Storage Sense automatically clears temporary files and can manage old downloads and recycle bin items." },
+    { q: "The main purpose of cache memory is to:", o: ["Store files permanently on the built-in drive", "Store frequently used data close to the CPU for fast access", "Display graphics on the monitor for the user to see", "Connect the computer to Wi-Fi networks in range"], a: 1,
+      e: "Cache holds the data the CPU uses most often, so it does not have to wait for slower memory." },
+    { q: "Which specification tells you how many tasks a CPU can handle in parallel?", o: ["Refresh rate, which sets how smooth the screen looks", "DPI, which sets how sharp a printed image appears", "Core count, which sets how many tasks run in parallel", "Battery life, which sets how long the device runs"], a: 2,
+      e: "Each core can work on a task independently, so more cores allow more parallel work." },
+    { q: "Why should an SSD keep some free space?", o: ["It makes printing faster by reserving space for jobs", "It increases the amount of RAM the system can use", "It changes the colour of the display output on screen", "Performance and wear management need free space to work well"], a: 3,
+      e: "SSDs use free space to manage writes and spread wear. A nearly full drive can slow down and wear faster." },
+    { q: "A laptop with 4 GB of RAM slows down whenever three apps are open. The most likely limit is:", o: ["Memory, which runs out and forces the system to slow down", "Screen size, which limits how many windows fit on screen", "The keyboard, which can only type a few keys at once", "The speakers, which lose volume when apps are open"], a: 0,
+      e: "With only 4 GB, three apps can fill memory. The system then swaps data to storage, which causes lag." },
+    { q: "For a marketer storing large video libraries, the best approach is to:", o: ["Store everything in RAM so it is always instantly available to apps", "Use external or cloud storage for archives and keep active projects on the fastest drive", "Delete raw footage immediately to free up all the space on the drive", "Store the video library on a printer connected to the local network"], a: 1,
+      e: "Archives belong on cheaper, larger storage. Active work benefits from the fastest drive you have." },
+    { q: "Which is a strong reason to back up a campaign's working files?", o: ["RAM keeps backups automatically without any user setup", "Backups speed up the CPU by sharing its workload", "Drives can fail, and storage is not protection by itself", "Backups change the colours of the images they contain"], a: 2,
+      e: "Any drive can fail. A backup on a separate device or in the cloud protects your work from that risk." },
+    { q: "In SSD specifications, 'M.2' refers to:", o: ["A RAM standard used in laptops and desktop computers", "A CPU family made by a single chip manufacturer", "A cable type used to connect drives to the power supply", "A compact form factor that plugs directly into the motherboard"], a: 3,
+      e: "M.2 describes the physical shape and connector of certain SSDs. It is a form factor, not a memory or processor type." },
+    { q: "Adding RAM helps most when:", o: ["Memory is consistently near full with many apps open", "The battery is low and the laptop needs a charge", "The screen is dim and hard to read in daylight", "The printer is slow to produce documents on the network"], a: 0,
+      e: "Extra RAM helps when the system regularly runs out of memory. Battery, screen brightness, and printers are separate issues." },
+    { q: "Which component is usually the hardest to upgrade on a thin laptop?", o: ["Mouse, which is easy to swap out for a new one", "Charger, which can be replaced with a compatible model", "CPU, which is hard to replace because it is soldered on", "Screen protector, which is a simple film to replace"], a: 2,
+      e: "Many thin laptops solder the CPU to the board, so it cannot be replaced. Some also solder RAM, so check before buying." },
+    { q: "When loading a large project file, which speed matters more?", o: ["Write speed only, which matters for saving work", "TBW, which measures how much data a drive can write", "DPI, which measures the resolution of printed output", "Read speed"], a: 3,
+      e: "Loading a file is mainly a read operation, so read speed determines how quickly the data reaches the computer." },
+    { q: "A practical first step when a computer feels slow is to:", o: ["Buy a new laptop immediately without checking the cause", "Open Task Manager and identify which resource is maxed out", "Reinstall Windows before checking what is actually slow", "Turn off Wi-Fi to see whether the computer speeds up"], a: 1,
+      e: "Identifying the bottleneck tells you what to fix. Buying hardware or reinstalling software without a diagnosis often wastes money and time." }
+  ];
+
+  const LETTERS = ["A", "B", "C", "D"];
+  const root = document.getElementById("questions");
+
+  function render() {
+    root.innerHTML = QUESTIONS.map((item, qi) => `
+      <div class="q" data-q="${qi}">
+        <div class="q-title"><span>Q${qi + 1}.</span>${item.q}</div>
+        <div class="opts">
+          ${item.o.map((opt, oi) => `
+            <label class="opt" data-o="${oi}">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span class="letter">${LETTERS[oi]})</span>
+              <span>${opt}</span>
+            </label>`).join("")}
+        </div>
+        <div class="exp">${item.e}</div>
+      </div>`).join("");
+    document.getElementById("score").textContent = "";
+    document.getElementById("score").className = "score";
+    document.getElementById("check").disabled = false;
+  }
+
+  function check() {
+    let correct = 0;
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    QUESTIONS.forEach((item, qi) => {
+      const block = root.querySelector(`[data-q="${qi}"]`);
+      const picked = block.querySelector(`input[name="q${qi}"]:checked`);
+      const pickedI = picked ? Number(picked.value) : -1;
+      block.querySelectorAll(".opt").forEach((el, oi) => {
+        el.classList.remove("correct", "wrong");
+        if (oi === item.a) el.classList.add("correct");
+        else if (oi === pickedI) el.classList.add("wrong");
+      });
+      block.querySelector(".exp").classList.add("show");
+      if (pickedI === item.a) correct++;
+    });
+    const pct = Math.round((correct / QUESTIONS.length) * 100);
+    const s = document.getElementById("score");
+    s.className = "score " + (pct >= 80 ? "good" : "low");
+    s.textContent = `Score: ${correct} / ${QUESTIONS.length} (${pct}%)` +
+      (answered < QUESTIONS.length ? ` · ${QUESTIONS.length - answered} unanswered` : "") +
+      (pct >= 80 ? " · Ready for Day 6" : " · Review the explanations and try again");
+    document.getElementById("check").disabled = true;
+  }
+
+  document.getElementById("check").addEventListener("click", check);
+  document.getElementById("reset").addEventListener("click", render);
+  render();
+</script>
+</body>
+</html>
